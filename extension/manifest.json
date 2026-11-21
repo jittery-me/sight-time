@@ -1,0 +1,13 @@
+{
+ "manifest_version":3,"name":"Site Time Limiter","version":"0.1.0",
+ "description":"Parent-managed daily site limits with media-aware tracking.",
+ "minimum_chrome_version":"127",
+ "permissions":["storage","alarms","tabs","identity","scripting"],
+ "host_permissions":["<all_urls>"],
+ "background":{"service_worker":"src/background/service-worker.ts","type":"module"},
+ "content_scripts":[{"matches":["http://*/*","https://*/*"],"js":["src/content/tracker.ts"],"run_at":"document_idle"}],
+ "action":{"default_popup":"src/popup/popup.html"},
+ "options_page":"src/options/options.html",
+ "icons":{"16":"icons/16.png","48":"icons/48.png","128":"icons/128.png"},
+ "oauth2":{"client_id":"CONFIGURE_EXTENSION_CLIENT_ID.apps.googleusercontent.com","scopes":["openid","email","profile"]}
+}
