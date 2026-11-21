@@ -7,6 +7,7 @@ import { HTTPException } from 'hono/http-exception';
 import { ZodError } from 'zod';
 import authRoutes from './routes/auth';
 import devicesRoutes from './routes/devices';
+import settingsRoutes from './routes/settings';
 const app=new Hono<AppEnv>();
 app.use('*',secureHeaders());
 app.use('/api/*',cors({origin:(origin,c)=>origin===c.env.APP_ORIGIN||/^chrome-extension:\/\/[a-p]{32}$/.test(origin)?origin:'',allowMethods:['GET','POST','PUT','DELETE','OPTIONS'],allowHeaders:['Content-Type','Authorization']}));
@@ -14,6 +15,7 @@ app.use('/api/*',bodyLimit({maxSize:128*1024,onError:c=>c.json({error:'Request t
 app.use('/api/*',async(c,next)=>{c.header('Cache-Control','no-store');await next();});
 app.route('/api/auth',authRoutes);
 app.route('/api/devices',devicesRoutes);
+app.route('/api/settings',settingsRoutes);
 app.all('/api/*',c=>c.json({error:'Not found'},404));
 app.get('/uninstall',c=>c.text('Site Time Limiter has been removed.'));
 app.get('*',c=>c.env.ASSETS.fetch(c.req.raw));
