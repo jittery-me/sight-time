@@ -1,1 +1,16 @@
-export default { fetch: () => new Response('Not configured', { status: 503 }) };
+import { Hono } from 'hono';
+import { cors } from 'hono/cors';
+import { secureHeaders } from 'hono/secure-headers';
+import { bodyLimit } from 'hono/body-limit';
+import type { AppEnv } from './types';
+const app=new Hono<AppEnv>();
+app.use('*',secureHeaders());
+app.use('/api/*',cors({origin:(origin,c)=>origin===c.env.APP_ORIGIN||/^chrome-extension:\/\/[a-p]{32}$/.test(origin)?origin:'',allowMethods:['GET','POST','PUT','DELETE','OPTIONS'],allowHeaders:['Content-Type','Authorization']}));
+app.use('/api/*',bodyLimit({maxSize:128*1024,onError:c=>c.json({error:'Request too large'},413)}));
+app.use('/api/*',async(c,next)=>{c.header('Cache-Control','no-store');await next();});
+app.get('/api/auth/me',c=>c.json({error:'Authentication required'},401));
+app.all('/api/*',c=>c.json({error:'Not found'},404));
+app.get('/uninstall',c=>c.text('Site Time Limiter has been removed.'));
+app.get('*',c=>c.env.ASSETS.fetch(c.req.raw));
+app.onError((error,c)=>{console.error(error.message);return c.json({error:'Internal server error'},500);});
+export default app;
