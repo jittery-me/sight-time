@@ -1,0 +1,5 @@
+{
+  "name": "site-time-limiter", "version": "0.1.0", "private": true,
+  "packageManager": "pnpm@12.22.0",
+  "scripts": {"dev":"pnpm --filter dashboard dev", "build":"pnpm -r build", "test":"pnpm -r test", "lint":"pnpm -r lint", "package":"pnpm --filter extension package"}
+}
