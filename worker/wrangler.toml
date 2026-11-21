@@ -1,0 +1,19 @@
+name = "site-time-limiter"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "../dashboard/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/uninstall"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "site-time-limiter"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+GOOGLE_CLIENT_ID = "CONFIGURE_WEB_CLIENT_ID.apps.googleusercontent.com"
+GOOGLE_EXTENSION_CLIENT_ID = "CONFIGURE_EXTENSION_CLIENT_ID.apps.googleusercontent.com"
+APP_ORIGIN = "http://localhost:5173"
