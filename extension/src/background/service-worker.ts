@@ -5,6 +5,7 @@ import { extractDomain, findMatchingLimit, normalizeDomain } from '../lib/domain
 import { accountIntervals, type Interval } from '../lib/accounting';
 import { apiUrl,apiRequest as request,fetchSettings,reportUsage } from '../lib/api';
 import type { Settings, Override } from '../types';
+import { inspectMedia } from '../lib/media';
 
 let queue: Promise<unknown> = Promise.resolve();
 function serial<T>(action:()=>Promise<T>): Promise<T> { const next=queue.then(action); queue=next.catch(()=>{}); return next; }
@@ -43,6 +44,15 @@ async function handle(message: Record<string,unknown>,sender:chrome.runtime.Mess
  if(sender.id!==chrome.runtime.id) throw new Error('Unauthorized sender');
  const type=message.type;
  if(type==='GET_SETTINGS') return publicState();
+ if(type==='GET_MEDIA_STATE') {
+  const domain=sender.tab?.url?extractDomain(sender.tab.url):null;
+  if(sender.tab?.id===undefined||sender.frameId!==0||!domain)throw new Error('Top-level website required');
+  if(!findMatchingLimit(domain,(await getSettings()).sites))return [];
+  try {
+   const result=await chrome.scripting.executeScript({target:{tabId:sender.tab.id,frameIds:[0]},world:'MAIN',func:inspectMedia});
+   return result[0]?.result??[];
+  }catch{return [];}
+ }
  if(type==='USAGE_UPDATE') {
   const domain=sender.tab?.url?extractDomain(sender.tab.url):null;
   if(!domain || sender.frameId!==0) throw new Error('Top-level website required');

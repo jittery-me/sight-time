@@ -8,11 +8,16 @@ let sites: SiteLimit[] = [], usage: UsageRecord[] = [], overrides: Override[] = 
 let blocked = false, lastTick = Date.now(), pending: [number, number][] = [], inFlight = false;
 let overlay: HTMLDivElement | undefined;
 const media = new Set<HTMLMediaElement>();
+let mediaHint:boolean[]=[],hintTime=0;
+async function refreshMedia() {
+ if(!domain||!findMatchingLimit(domain,sites))return;
+ try {const result=await chrome.runtime.sendMessage({type:'GET_MEDIA_STATE'});if(Array.isArray(result)&&result.every(v=>typeof v==='boolean')){mediaHint=result;hintTime=Date.now();}}catch{/* Native media detection continues offline. */}
+}
 function discoverMedia() {
  for (const element of document.querySelectorAll<HTMLMediaElement>('video,audio')) media.add(element);
  for (const element of media) if (!element.isConnected) media.delete(element);
 }
-function isActive() { return shouldTrack(document.visibilityState === 'visible', [...media].map(m => !m.paused && !m.ended), blocked); }
+function isActive() { return shouldTrack(document.visibilityState === 'visible', [...[...media].map(m => !m.paused && !m.ended),...(Date.now()-hintTime<15000?mediaHint:[])], blocked); }
 function tick() {
  const now = Date.now();
  // Discard suspended-machine gaps rather than counting sleep as browsing.
@@ -58,5 +63,6 @@ if (domain && window.top === window) {
  window.addEventListener('pagehide',()=>{tick();void flush();});
  setInterval(tick,1000);
  setInterval(()=>void flush(),10000);
+ setInterval(()=>void refreshMedia(),5000);
  void flush();
 }
