@@ -29,7 +29,7 @@ The Worker build is a **deployment dry run**, not a production deployment. Exten
 
 Additional checks completed:
 
-- D1 database `site-time-limiter` created in Cloudflare, initial schema applied remotely and locally.
+- D1 database provisioned in Cloudflare and referenced by ID in Wrangler. The initial schema was applied remotely and locally.
 - `wrangler dev` started on port 8787; unauthenticated `/api/auth/me` returned 401 JSON.
 - Vite started on port 5173 and returned HTTP 200.
 - Local Worker served the privacy-policy asset with HTTP 200 after its canonical redirect.

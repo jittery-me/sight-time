@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Site Time Limiter",
+  "name": "Sight Time",
   "version": "0.1.0",
   "description": "Parent-managed daily site limits with media-aware tracking.",
   "minimum_chrome_version": "127",

@@ -1,4 +1,4 @@
-name = "site-time-limiter"
+name = "sight-time"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
@@ -10,7 +10,7 @@ run_worker_first = ["/api/*", "/uninstall"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "site-time-limiter"
+# Bind the existing Cloudflare database by ID.
 database_id = "380c0483-c87d-4de5-8f75-93e0325e198b"
 
 [vars]

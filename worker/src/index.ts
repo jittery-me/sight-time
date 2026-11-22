@@ -48,7 +48,7 @@ app.get('/uninstall', async (c) => {
     .bind(device, await tokenHash(token))
     .run();
   if (!result.meta.changes) return c.text('Invalid uninstall link', 400);
-  return c.text('Site Time Limiter has been removed. Your parent dashboard has been notified.');
+  return c.text('Sight Time has been removed. Your parent dashboard has been notified.');
 });
 app.get('*', (c) => c.env.ASSETS.fetch(c.req.raw));
 app.onError((error, c) => {

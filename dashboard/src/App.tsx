@@ -24,7 +24,7 @@ export default function App() {
           <span className="brand-mark" aria-hidden="true">
             ◷
           </span>{' '}
-          Site Time Limiter
+          Sight Time
         </Link>
         <nav>
           {token && (

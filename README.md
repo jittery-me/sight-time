@@ -24,17 +24,22 @@ pnpm install --frozen-lockfile
 
 The backend deployment includes the API in `worker/`, the React dashboard in `dashboard/`, and a remote D1 database. The dashboard and API share one public HTTPS origin. You can skip this section if you already have the URL of a working Sight Time deployment.
 
-1. Sign in to the Cloudflare account that will own the Worker. Reuse the D1 database in [the Wrangler configuration](worker/wrangler.toml) if it belongs to that account. Otherwise, create a database and update its `database_name` and `database_id` in `worker/wrangler.toml`, keeping the binding named `DB`.
+1. Sign in to the Cloudflare account that will own the Worker. Reuse the D1 database in [the Wrangler configuration](worker/wrangler.toml) if it belongs to that account. Otherwise, create a database, copy its ID to `database_id` in `worker/wrangler.toml`, and keep the binding named `DB`.
 
    ```sh
    pnpm --filter worker exec wrangler login
-   pnpm --filter worker exec wrangler d1 create site-time-limiter  # only if you need a new database
+   pnpm --filter worker exec wrangler d1 create sight-time  # only if you need a new database
+   ```
+
+   After confirming the database ID, initialize the remote database.
+
+   ```sh
    pnpm --filter worker exec wrangler d1 execute DB --remote --file src/db/schema.sql
    ```
 
-   The last command initializes the remote database. The schema can be reapplied to create missing tables, and future changes to existing tables need migrations. [Cloudflare D1 setup](https://developers.cloudflare.com/d1/get-started/)
+   The schema can be reapplied to create missing tables, and future changes to existing tables need migrations. [Cloudflare D1 setup](https://developers.cloudflare.com/d1/get-started/)
 
-2. Choose the public Worker origin, such as `https://site-time-limiter.YOUR-SUBDOMAIN.workers.dev`. In Google Cloud, configure OAuth consent and create a **Web application** OAuth client. Register the exact Worker origin under **Authorized JavaScript origins** and that origin plus `/login` under **Authorized redirect URIs**. Add the parent account as a test user if the app is in testing. [Google OAuth setup](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow)
+2. Choose the public Worker origin, such as `https://sight-time.YOUR-SUBDOMAIN.workers.dev`. In Google Cloud, configure OAuth consent and create a **Web application** OAuth client. Register the exact Worker origin under **Authorized JavaScript origins** and that origin plus `/login` under **Authorized redirect URIs**. Add the parent account as a test user if the app is in testing. [Google OAuth setup](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow)
 
 3. Create `dashboard/.env.production.local` and put the web client ID in it as `VITE_GOOGLE_CLIENT_ID=YOUR_WEB_CLIENT_ID.apps.googleusercontent.com`. In `worker/wrangler.toml`, set `GOOGLE_CLIENT_ID` to the same ID and `APP_ORIGIN` to the public origin, without a trailing slash. The dashboard reads its ID at build time. `GOOGLE_EXTENSION_CLIENT_ID` is needed only for Google sign-in inside the extension. See the [publishing steps](#4-publish-to-the-chrome-web-store) for that client.
 
@@ -49,7 +54,7 @@ The backend deployment includes the API in `worker/`, the React dashboard in `da
 
 ### 2. Install the Chrome extension
 
-- **From a local build.** Run `pnpm --filter extension build`. On desktop Chrome, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `extension/dist/`. Pin the extension from Chrome’s Extensions menu. The current unpacked build appears as **Site Time Limiter** in Chrome. [Chrome’s unpacked installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
+- **From a local build.** Run `pnpm --filter extension build`. On desktop Chrome, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `extension/dist/`. Pin the extension from Chrome’s Extensions menu. [Chrome’s unpacked installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
 - **From the Chrome Web Store.** After an item is published, open its listing URL on the device you want to set up and select **Add to Chrome**. An unlisted item requires its direct URL. This repository currently provides a [listing draft](STORE_LISTING.md). Use the [publishing steps](#4-publish-to-the-chrome-web-store) to produce an installable listing. Family Link or device administrators can restrict installation on a supervised Chromebook. [Chrome Web Store visibility options](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution)
 
 An unpacked build can connect to the production Worker. The choice of backend is made in the extension’s settings.
