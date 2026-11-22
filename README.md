@@ -8,98 +8,129 @@ A TypeScript monorepo for a Manifest V3 Chrome extension, a Cloudflare Workers +
 
 The extension enforces local daily domain limits with a parent PIN. A paired browser downloads parent-managed rules and daily extra-time grants and uploads aggregate usage. Media playback counts in background tabs; paused media pauses the timer. Removing a paired extension can produce a dashboard alert.
 
-## Requirements and quick start
+## Setup for working from source
 
-- Node.js 22.23+ and pnpm 12.22.0 (the package manager is pinned).
-- Python 3 for generating icons, ZIP packaging, and package verification; no Python packages needed.
-- A personal Chrome/ChromeOS 127+ browser for extension testing.
-- A Cloudflare account for remote D1 and deployment; Google OAuth clients for live authentication.
+Run the commands below from the repository root. You’ll need Node.js 22.23+ and pnpm 12.22.0. Packaging the extension also requires Python 3.
 
 ```sh
 git clone https://github.com/irlevesque/sight-time.git
 cd sight-time
 pnpm install --frozen-lockfile
-pnpm lint
-pnpm test
-pnpm build
-pnpm package
 ```
 
-`pnpm build` builds dashboard assets first, then the extension, then performs a Worker deployment dry run. `pnpm package` builds and validates `extension/dist.zip`. Builds work with configuration placeholders; sign-in deliberately stays unavailable until configured.
+## Production deployment
 
-Use separate terminals for development:
+### 1. Deploy the Cloudflare backend
+
+The backend deployment includes the API in `worker/`, the React dashboard in `dashboard/`, and a remote D1 database. The dashboard and API share one public HTTPS origin. You can skip this section if you already have the URL of a working Sight Time deployment.
+
+1. Sign in to the Cloudflare account that will own the Worker. Reuse the D1 database in [the Wrangler configuration](worker/wrangler.toml) if it belongs to that account. Otherwise, create a database and update its `database_name` and `database_id` in `worker/wrangler.toml`, keeping the binding named `DB`.
+
+   ```sh
+   pnpm --filter worker exec wrangler login
+   pnpm --filter worker exec wrangler d1 create site-time-limiter  # only if you need a new database
+   pnpm --filter worker exec wrangler d1 execute DB --remote --file src/db/schema.sql
+   ```
+
+   The last command initializes the remote database. The schema can be reapplied to create missing tables, and future changes to existing tables need migrations. [Cloudflare D1 setup](https://developers.cloudflare.com/d1/get-started/)
+
+2. Choose the public Worker origin, such as `https://site-time-limiter.YOUR-SUBDOMAIN.workers.dev`. In Google Cloud, configure OAuth consent and create a **Web application** OAuth client. Register the exact Worker origin under **Authorized JavaScript origins** and that origin plus `/login` under **Authorized redirect URIs**. Add the parent account as a test user if the app is in testing. [Google OAuth setup](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow)
+
+3. Create `dashboard/.env.production.local` and put the web client ID in it as `VITE_GOOGLE_CLIENT_ID=YOUR_WEB_CLIENT_ID.apps.googleusercontent.com`. In `worker/wrangler.toml`, set `GOOGLE_CLIENT_ID` to the same ID and `APP_ORIGIN` to the public origin, without a trailing slash. The dashboard reads its ID at build time. `GOOGLE_EXTENSION_CLIENT_ID` is needed only for Google sign-in inside the extension. See the [publishing steps](#4-publish-to-the-chrome-web-store) for that client.
+
+4. Replace the operator name and support email in [the privacy policy](PRIVACY_POLICY.md), then build and deploy. The Worker serves the files from `dashboard/dist/`, including the generated privacy page.
+
+   ```sh
+   pnpm --filter dashboard build
+   pnpm --filter worker deploy
+   ```
+
+5. Open the HTTPS URL printed by Wrangler and sign in to the parent dashboard. If the URL differs from the one you registered, update Google and `APP_ORIGIN`, then deploy again. Check that `/privacy.html` serves your policy and that an unauthenticated request to `/api/auth/me` returns HTTP 401.
+
+### 2. Install the Chrome extension
+
+- **From a local build.** Run `pnpm --filter extension build`. On desktop Chrome, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `extension/dist/`. Pin the extension from Chrome’s Extensions menu. The current unpacked build appears as **Site Time Limiter** in Chrome. [Chrome’s unpacked installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
+- **From the Chrome Web Store.** After an item is published, open its listing URL on the device you want to set up and select **Add to Chrome**. An unlisted item requires its direct URL. This repository currently provides a [listing draft](STORE_LISTING.md). Use the [publishing steps](#4-publish-to-the-chrome-web-store) to produce an installable listing. Family Link or device administrators can restrict installation on a supervised Chromebook. [Chrome Web Store visibility options](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution)
+
+An unpacked build can connect to the production Worker. The choice of backend is made in the extension’s settings.
+
+### 3. Connect the extension to the production backend
+
+The source build ships with the placeholder `https://CONFIGURE-WORKER.example`. There is no shared backend URL configured in this repository. Use the HTTPS origin of the Worker you deployed or the origin your operator provides.
+
+1. Open the extension popup and choose **Parent settings**. Create or unlock the 4–12 digit parent PIN.
+2. Under **Connect to your dashboard**, enter the Worker origin in **API address** and select **Save settings**. Enter the origin without `/api` or `/login`. If the extension already shows the correct address, continue to pairing.
+3. Open the dashboard at that same origin, sign in as the parent, and select **Pair a device**. In the extension, enter the six-character code within five minutes, give the device a name, and select **Pair device**. Google sign-in inside the extension is optional for this flow.
+4. Open the paired device in the dashboard, add and save its site limits, then select **Sync now** in the extension to apply them immediately. After pairing, edit limits in the dashboard. A new device starts with empty dashboard rules.
+
+If you only want limits on one browser, create the PIN, add sites under **Daily site limits**, and select **Save settings**. Local limits work without pairing. If you want to point an already paired extension at a different server, use **Disconnect dashboard** first, then save the new address and pair again.
+
+## Development
+
+### 1. Build and test the extension locally
+
+The extension tests and build work independently of Cloudflare and Google OAuth.
 
 ```sh
+pnpm --filter extension test
+pnpm --filter extension build
+```
+
+Load `extension/dist/` using the [unpacked installation steps](#2-install-the-chrome-extension). After rebuilding, click **Reload** for the extension at `chrome://extensions`, then refresh any open pages where you want to test the content script.
+
+For a quick manual check, set a one-minute limit for a test site under **Parent settings**, save, and visit that site. Confirm that the popup shows usage and the site is blocked at the limit. See the [release checklist](docs/VALIDATION.md) for playback and override checks.
+
+### 2. Build and test the backend locally
+
+Build the dashboard before running Wrangler so the local Worker can serve its assets. The Worker tests use local D1 and mock Google verification. You can run the tests and check the local API without an OAuth client.
+
+```sh
+pnpm --filter dashboard test
+pnpm --filter dashboard build
+pnpm --filter worker test
+pnpm --filter worker build
 pnpm --filter worker db:local
-pnpm dev:worker                 # API and built dashboard: http://localhost:8787
-pnpm dev                       # React + /api proxy: http://localhost:5173
-pnpm dev:extension             # extension Vite development build
+pnpm dev:worker
 ```
 
-For a production-like extension, run `pnpm --filter extension build` and load `extension/dist/` as an unpacked extension on a desktop Chrome development profile. Refresh open website tabs after installing or rebuilding content scripts. A supervised Chromebook may require a Store-distributed build; see device policy notes below.
+`pnpm --filter worker build` performs a deployment dry run. `db:local` initializes Wrangler’s local D1 database. The running Worker serves both the API and the built dashboard at `http://localhost:8787`. [Cloudflare local D1 development](https://developers.cloudflare.com/d1/best-practices/local-development/)
 
-The local Worker uses its local D1 database by default. It does not use your remote family records. The dashboard can be served directly by Wrangler after a dashboard build. `/privacy.html` is a generated static asset; Cloudflare may redirect it to `/privacy` as its canonical URL.
+In another terminal, run `curl -i http://localhost:8787/api/auth/me`. Expect HTTP 401 for an unauthenticated request. Open `http://localhost:8787/` to check the dashboard. For dashboard UI development with live reload, run `pnpm dev` in another terminal and open `http://127.0.0.1:5173`. Vite proxies API calls to the Worker on port 8787.
 
-## Configuration to finish later
+### 3. Connect the locally built extension to a local backend
 
-No OAuth secrets or production tokens belong in this repository. Client IDs, extension IDs, Worker URLs, and D1 database IDs are public configuration values.
+Use this workflow to try synced limits, usage, and overrides with your local D1 data. Run Chrome and the Worker on the same machine and use the Worker’s built-in dashboard on port 8787 for pairing.
 
-| Location                                       | Configure                                                                                                                                                                   |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dashboard/.env.local`                         | `VITE_GOOGLE_CLIENT_ID=YOUR_WEB_CLIENT_ID.apps.googleusercontent.com`                                                                                                       |
-| `worker/wrangler.toml` → `[vars]`              | `GOOGLE_CLIENT_ID`: same web client ID; `GOOGLE_EXTENSION_CLIENT_ID`: Chrome extension client ID; `APP_ORIGIN`: exact dashboard origin, without a trailing slash.           |
-| `extension/manifest.json` → `oauth2.client_id` | Chrome extension client ID targeting the stable Store extension ID.                                                                                                         |
-| Extension → Parent settings → API address      | Your Worker origin, e.g. `https://YOUR-WORKER.workers.dev`. Local development accepts `http://localhost:8787`. Default is intentionally `https://CONFIGURE-WORKER.example`. |
-| `PRIVACY_POLICY.md`                            | Replace `CONFIGURE_OPERATOR_NAME` and `CONFIGURE_SUPPORT_EMAIL`, then rebuild the dashboard to regenerate the public policy.                                                |
-| Store developer console                        | Public privacy URL, developer identity, support email/URL, screenshots, declarations, and review instructions from `STORE_LISTING.md`.                                      |
+1. In Google Cloud, create a development **Web application** OAuth client. Register `http://localhost:8787` as an authorized JavaScript origin and `http://localhost:8787/login` as an authorized redirect URI. Add your test account to the consent screen if required. [Google OAuth setup](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow)
+2. Create `worker/.dev.vars` with the development client ID and local origin. Wrangler reads this file during local development. [Wrangler local environment variables](https://developers.cloudflare.com/workers/local-development/environment-variables/)
 
-Copy `dashboard/.env.example` to `dashboard/.env.local` to start. Google client IDs are build-time values in the SPA, so rebuild after changing them. Wrangler's Google values apply to the API. The extension API address is saved from its options page rather than embedded in its manifest.
+   ```dotenv
+   GOOGLE_CLIENT_ID=YOUR_DEV_WEB_CLIENT_ID.apps.googleusercontent.com
+   APP_ORIGIN=http://localhost:8787
+   ```
 
-### Google OAuth setup
+3. Rebuild the dashboard with the same development client ID and start or restart the Worker. Set the ID on the build command so it takes precedence over any production dotenv file.
 
-1. Create a Google Cloud project and configure its OAuth consent screen for the appropriate audience. Add test users while the app is in testing.
-2. Create a **Web application** client. Add your dashboard's exact origin to authorized JavaScript origins and `https://YOUR-WORKER.workers.dev/login` to authorized redirect URIs. For Vite development add `http://localhost:5173` and `http://localhost:5173/login`; add port 8787 equivalents if testing the built SPA directly through Wrangler.
-3. Set that web client ID in both the dashboard environment and Worker vars. The dashboard uses the planned implicit redirect flow, one-use random state, a ten-minute callback window, and expiring session-only tokens. The API verifies token audience, expiry, verified email, and identity with Google's tokeninfo endpoint. A 401 clears the dashboard session and returns it to sign-in.
-4. Upload an initial extension package to the Chrome Web Store developer console to obtain its stable extension ID. Create a **Chrome extension** OAuth client targeting that ID. Put its client ID in the manifest and the Worker's `GOOGLE_EXTENSION_CLIENT_ID`. Rebuild and upload the final package. Desktop unpacked builds need a stable development extension ID with a matching OAuth client if testing `chrome.identity`.
-5. The options page's Google sign-in verifies the current Chrome identity. Pairing is a separate operation and is what connects a child's browser to the parent's dashboard. The child's Chrome account need not be the parent's Google account. No device credential is issued just for signing in as a parent.
+   ```sh
+   VITE_GOOGLE_CLIENT_ID=YOUR_DEV_WEB_CLIENT_ID.apps.googleusercontent.com pnpm --filter dashboard build
+   pnpm --filter worker db:local
+   pnpm dev:worker
+   ```
 
-Reference: [Google browser OAuth flow](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow), [Chrome identity API](https://developer.chrome.com/docs/extensions/reference/api/identity). Consider migrating the dashboard to Google's authorization-code flow before a broad public release; the current flow follows this project's supplied plan.
+4. In the locally loaded extension, open **Parent settings**, unlock with the PIN, enter `http://localhost:8787` as the **API address**, and select **Save settings**. If you are switching this copy from another backend, disconnect it first.
+5. Sign in at `http://localhost:8787/`, create a pairing code, and enter it in the extension. Set a site limit on the device page, select **Sync now** in the extension, and check that the limit appears in its popup. The API origin stays on port 8787 even when you run the Vite dashboard on port 5173.
 
-### D1 and deployment
+### 4. Publish to the Chrome Web Store
 
-The requested database was created and its schema applied remotely during implementation:
+This is the extension release workflow. For a release with dashboard pairing, deploy the [production backend](#1-deploy-the-cloudflare-backend) first so reviewers and users have an API and a privacy policy to open.
 
-- Database: `site-time-limiter`
-- Binding: `DB`
-- Database ID: `380c0483-c87d-4de5-8f75-93e0325e198b`
+1. Update the display name and version in [the extension manifest](extension/manifest.json). For a build preset to your production backend, set `DEFAULT_SETTINGS.apiBaseUrl` in [the extension defaults](extension/src/types.ts) to your public HTTPS Worker origin. Users can also enter the origin manually before pairing.
+2. Run `pnpm package` from the repository root. It builds and validates `extension/dist.zip`, with `manifest.json` at the ZIP root.
+3. In the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole), register a developer account if needed, then create an item and upload the ZIP to its draft. If you want Google sign-in inside the extension, use the draft’s extension ID to create a **Chrome extension** OAuth client in Google Cloud. Set that ID as `oauth2.client_id` in the manifest and as `GOOGLE_EXTENSION_CLIENT_ID` in the production Worker. Rebuild the ZIP, update the draft, and redeploy the Worker with the new client ID. [Chrome identity setup](https://developer.chrome.com/docs/extensions/how-to/integrate/oauth)
+4. Complete the listing, screenshots, privacy disclosures, and support details using [the listing draft](STORE_LISTING.md). Set the privacy policy URL to your deployed `/privacy.html`. Choose the visibility you want and submit for review. After approval and publication, use the resulting Store URL to install the extension. [Chrome Web Store publishing guide](https://developer.chrome.com/docs/webstore/publish)
+5. For later releases, increment the manifest version, run `pnpm package` again, and upload the new ZIP to the existing item. [Chrome Web Store update guide](https://developer.chrome.com/docs/webstore/update)
 
-This ID is in `worker/wrangler.toml`. If deploying from another Cloudflare account, create your own database and replace the ID:
-
-```sh
-pnpm --filter worker exec wrangler d1 create site-time-limiter
-pnpm --filter worker exec wrangler d1 execute DB --remote --file src/db/schema.sql
-```
-
-The schema uses `IF NOT EXISTS` for initial setup. It is not a migration mechanism for changing existing table definitions. Back up populated databases and use versioned migrations for future schema changes.
-
-After configuring the Google IDs, public origin, and policy contact details:
-
-```sh
-pnpm build
-pnpm --filter worker deploy
-```
-
-Wrangler serves `/api/*` and `/uninstall` through Hono and the dashboard through the `ASSETS` binding. SPA navigation routes fall back to `index.html`; API errors return JSON. The policy is bundled at `/privacy.html`. A first deployment can establish the workers.dev URL; update `APP_ORIGIN` and Google redirect registrations to that exact URL before using sign-in. This implementation created the D1 database but did not publish a Worker or submit a Store listing.
-
-Reference: [Cloudflare asset binding](https://developers.cloudflare.com/workers/static-assets/binding/) and [SPA routing](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/).
-
-## Pairing and everyday use
-
-1. Install the extension. Open **Parent settings**, create and confirm a 4–12 digit PIN, add local site rules, and save settings.
-2. To pair, save your Worker API address in Parent settings. Sign into the dashboard as the parent, select **Pair a device**, and enter the six-character code and device name in the extension within five minutes.
-3. Pairing issues a random per-device API credential. Once paired, the dashboard controls site rules; local rule editing is disabled. An initial sync imports the dashboard's rules (a new device starts with no cloud rules).
-4. Add websites and save their daily minutes from the dashboard's device page. The extension syncs about every five minutes, or immediately via **Sync now** in unlocked Parent settings. Overrides arrive on the same schedule.
-5. Use **Disconnect dashboard** in unlocked Parent settings to clear local pairing credentials and reconnect if needed. Local rules and usage remain. Delete the old device in the dashboard to erase its cloud records and revoke the previous credential.
+## Daily use
 
 The popup shows today's aggregate minutes and progress for each configured site. Match rules include subdomains; a more specific configured subdomain wins. `www.` is normalized away. Overlapping tabs on the same rule share wall-clock usage rather than charging twice. The tracker samples once per second and reports/checks with the service worker every ten seconds; very short visits may not be persisted before navigation. Machine suspension gaps are discarded. Enforcement uses the last successful rule sync while offline.
 
