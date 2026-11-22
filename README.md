@@ -50,18 +50,47 @@ The backend deployment includes the API in `worker/`, the React dashboard in `da
 
    The schema can be reapplied to create missing tables, and future changes to existing tables need migrations. [Cloudflare D1 setup](https://developers.cloudflare.com/d1/get-started/)
 
-2. Choose the public Worker origin, such as `https://sight-time.YOUR-SUBDOMAIN.workers.dev`. In Google Cloud, configure OAuth consent and create a **Web application** OAuth client. Register the exact Worker origin under **Authorized JavaScript origins** and that origin plus `/login` under **Authorized redirect URIs**. Add the parent account as a test user if the app is in testing. [Google OAuth setup](https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow)
+2. **Find your Worker URL in Cloudflare.** Open the [Cloudflare dashboard](https://dash.cloudflare.com/), select the account that owns your D1 database, then open **Workers & Pages**. On the overview page, find **Your subdomain** and copy the value ending in `.workers.dev`. If Cloudflare prompts you to set one up, pick an available name and save it. If the account already has a subdomain, use it as shown. [Cloudflare workers.dev setup](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
 
-3. Create `dashboard/.env.production.local` and put the web client ID in it as `VITE_GOOGLE_CLIENT_ID=YOUR_WEB_CLIENT_ID.apps.googleusercontent.com`. In `worker/wrangler.toml`, set `GOOGLE_CLIENT_ID` to the same ID and `APP_ORIGIN` to the public origin, without a trailing slash. The dashboard reads its ID at build time. `GOOGLE_EXTENSION_CLIENT_ID` is needed only for Google sign-in inside the extension. See the [publishing steps](#4-publish-to-the-chrome-web-store) for that client.
+   The Worker name comes from `name = "sight-time"` in `worker/wrangler.toml`. If Cloudflare shows `my-family.workers.dev`, your dashboard URL will be `https://sight-time.my-family.workers.dev`. This full URL, with no trailing slash or path, is your **Worker origin**. It will start serving the app after deployment. If you can only register a subdomain through Wrangler, run step 5 once to get the URL it prints, then continue with step 3 and deploy again after step 4. [Cloudflare CLI deployment](https://developers.cloudflare.com/workers/get-started/guide/#4-deploy-your-project)
 
-4. Replace the operator name and support email in [the privacy policy](PRIVACY_POLICY.md), then build and deploy. The Worker serves the files from `dashboard/dist/`, including the generated privacy page.
+3. **Set up Google sign-in for the parent dashboard.** Open the [Google Cloud Console](https://console.cloud.google.com/) in your browser and sign in with the Google account you want to use to administer sign-in. A Google Cloud project holds the sign-in settings. Cloudflare still hosts the app and database.
+
+   1. Use the project selector at the top of the console to select a project, or open [New Project](https://console.cloud.google.com/projectcreate). Name the new project **Sight Time**, select **No organization** if you’re using a personal account and that option is shown, then click **Create**. Once it’s created, select it in the project selector. [Google Cloud project setup](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects)
+   2. Open **Google Auth Platform → [Branding](https://console.cloud.google.com/auth/branding)**. If prompted, click **Get started**. Under **App Information**, enter **Sight Time** and choose your support email. Click **Next**, choose **External** under **Audience** for a personal Google account, then click **Next** and enter your contact email. On the **Finish** screen, review the terms and advance to **Create**. [Google consent screen setup](https://developers.google.com/workspace/guides/configure-oauth-consent)
+   3. In **Google Auth Platform → [Audience](https://console.cloud.google.com/auth/audience)**, if the publishing status is **Testing**, open **Test users**, click **Add users**, enter the Google email you’ll use to sign in to the parent dashboard, and save. [Google test-user setup](https://developers.google.com/workspace/guides/configure-oauth-consent)
+   4. In **Google Auth Platform → [Clients](https://console.cloud.google.com/auth/clients)**, click **Create client**. Choose **Web application** and enter **Sight Time Dashboard** as the name. In each field below, click **Add URI**. Substitute your Worker origin for the example. [Google OAuth client setup](https://developers.google.com/workspace/guides/create-credentials#web)
+
+      | Field                         | Example                                          |
+      | ----------------------------- | ------------------------------------------------ |
+      | Authorized JavaScript origins | `https://sight-time.my-family.workers.dev`       |
+      | Authorized redirect URIs      | `https://sight-time.my-family.workers.dev/login` |
+
+   5. Click **Create** and copy the **Client ID**, which ends in `.apps.googleusercontent.com`. This app uses the client ID for dashboard sign-in. Leave the client secret in Google Cloud.
+
+4. **Put the client ID and Worker origin in the repo’s local configuration.** Create `dashboard/.env.production.local` with the line below, replacing the example with the complete client ID you copied.
+
+   ```dotenv
+   VITE_GOOGLE_CLIENT_ID=YOUR_WEB_CLIENT_ID.apps.googleusercontent.com
+   ```
+
+   In the existing `[vars]` section of `worker/wrangler.toml`, replace these two values. Use the same client ID and your Worker origin without `/login` or a trailing slash.
+
+   ```toml
+   GOOGLE_CLIENT_ID = "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com"
+   APP_ORIGIN = "https://sight-time.my-family.workers.dev"
+   ```
+
+   The dashboard reads its ID at build time. `GOOGLE_EXTENSION_CLIENT_ID` is needed only for Google sign-in inside the extension. See the [publishing steps](#4-publish-to-the-chrome-web-store) for that client.
+
+5. **Build and deploy.** Replace the operator name and support email in [the privacy policy](PRIVACY_POLICY.md), then run these commands from the repo root. The Worker serves the files from `dashboard/dist/`, including the generated privacy page.
 
    ```sh
    pnpm --filter dashboard build
    pnpm --filter worker deploy
    ```
 
-5. Open the HTTPS URL printed by Wrangler and sign in to the parent dashboard. If the URL differs from the one you registered, update Google and `APP_ORIGIN`, then deploy again. Check that `/privacy.html` serves your policy and that an unauthenticated request to `/api/auth/me` returns HTTP 401.
+6. **Verify the deployment.** Open the HTTPS URL printed by Wrangler and sign in with the parent Google account. If the URL differs from the one you registered, update both URI fields in the Google OAuth client and `APP_ORIGIN` in Wrangler, then deploy again. Check that `/privacy.html` serves your policy and that an unauthenticated request to `/api/auth/me` returns HTTP 401.
 
 ### 2. Install the Chrome extension
 
