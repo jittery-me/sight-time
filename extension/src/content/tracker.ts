@@ -28,12 +28,13 @@ function checkLimit() {
  blocked = !!limit && getUsageForDomain(usage,limit.domain,date)+unreported >= allowedMinutes(limit.dailyMinutes,limit.domain,date,overrides);
  if (blocked && !overlay) {
   overlay = document.createElement('div');
+  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Daily site limit reached');overlay.tabIndex=-1;
   const shadow = overlay.attachShadow({ mode:'closed' });
   const style = document.createElement('style');
   style.textContent = ':host{position:fixed!important;inset:0!important;z-index:2147483647!important;display:grid!important;place-items:center!important;background:#102c29!important;color:white!important;font:20px system-ui!important;text-align:center!important}h1{font-size:36px}p{max-width:36ch;line-height:1.6}';
   const card = document.createElement('section'), title = document.createElement('h1'), text = document.createElement('p');
   title.textContent = 'Time for a break'; text.textContent = 'Your daily time for this site is used up. Ask your parent for extra time, or come back tomorrow.';
-  card.append(title,text); shadow.append(style,card); document.documentElement.append(overlay);
+  card.append(title,text); shadow.append(style,card); document.documentElement.append(overlay);overlay.focus();
   for (const element of media) element.pause();
  } else if (!blocked && overlay) { overlay.remove(); overlay = undefined; }
  if (blocked && overlay && !overlay.isConnected) document.documentElement.append(overlay);
