@@ -24,18 +24,29 @@ pnpm install --frozen-lockfile
 
 The backend deployment includes the API in `worker/`, the React dashboard in `dashboard/`, and a remote D1 database. The dashboard and API share one public HTTPS origin. You can skip this section if you already have the URL of a working Sight Time deployment.
 
-1. Sign in to the Cloudflare account that will own the Worker. Reuse the D1 database in [the Wrangler configuration](worker/wrangler.toml) if it belongs to that account. Otherwise, create a database, copy its ID to `database_id` in `worker/wrangler.toml`, and keep the binding named `DB`.
+1. Sign in to the Cloudflare account that will own the Worker. Reuse the D1 database in [the Wrangler configuration](worker/wrangler.toml) if it belongs to that account. Otherwise, create a database and keep its UUID.
 
    ```sh
    pnpm --filter worker exec wrangler login
-   pnpm --filter worker exec wrangler d1 create sight-time  # only if you need a new database
+   pnpm --filter worker exec wrangler d1 create sight-time --update-config=false  # only if you need a new database
    ```
 
-   After confirming the database ID, initialize the remote database.
+   In `worker/wrangler.toml`, update the existing D1 entry with your database UUID. The Worker looks up the binding named `DB`. If Wrangler already added a separate entry with a binding such as `sight_time`, use its UUID in the `DB` entry.
+
+   ```toml
+   [[d1_databases]]
+   binding = "DB"
+   database_id = "YOUR_D1_DATABASE_UUID"
+   ```
+
+   Check that `DB` resolves to your database before applying the schema. Run both commands from the repository root. The `--filter worker` flag runs Wrangler from `worker/`, so `--config wrangler.toml` selects `worker/wrangler.toml`.
 
    ```sh
-   pnpm --filter worker exec wrangler d1 execute DB --remote --file src/db/schema.sql
+   pnpm --filter worker exec wrangler d1 execute DB --config wrangler.toml --remote --command 'SELECT 1'
+   pnpm --filter worker exec wrangler d1 execute DB --config wrangler.toml --remote --file src/db/schema.sql
    ```
+
+   If Wrangler says it cannot find `DB`, check the config path and the exact binding name. If it finds the binding but cannot access the database, run `pnpm --filter worker exec wrangler d1 list --config wrangler.toml` to verify the UUID and Cloudflare account.
 
    The schema can be reapplied to create missing tables, and future changes to existing tables need migrations. [Cloudflare D1 setup](https://developers.cloudflare.com/d1/get-started/)
 
