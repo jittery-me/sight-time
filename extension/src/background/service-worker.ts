@@ -3,6 +3,7 @@ import { getSettings, saveSettings, getUsage, saveUsage, todayKey } from '../lib
 import { hashPin, generateSalt, verifyPin } from '../lib/crypto';
 import { extractDomain, findMatchingLimit, normalizeDomain } from '../lib/domains';
 import { accountIntervals, type Interval } from '../lib/accounting';
+import { apiUrl,apiRequest as request,fetchSettings,reportUsage } from '../lib/api';
 import type { Settings, Override } from '../types';
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -12,17 +13,6 @@ const intervalSchema = z.array(z.tuple([z.number().finite(),z.number().finite()]
 const sitesSchema = z.array(z.object({domain:z.string().max(253).refine(d=>normalizeDomain(d)===d),dailyMinutes:z.number().int().min(1).max(1440)})).max(100);
 async function isUnlocked() { const result=await chrome.storage.session.get<{unlockedUntil?:number}>('unlockedUntil'); return (result.unlockedUntil??0)>Date.now(); }
 async function requireUnlocked() { if (!await isUnlocked()) throw new Error('Unlock settings with your PIN first.'); }
-function apiUrl(settings:Settings,path:string) {
- const url=new URL(settings.apiBaseUrl);
- if (url.protocol!=='https:' && !(url.protocol==='http:' && ['localhost','127.0.0.1'].includes(url.hostname))) throw new Error('Use an HTTPS API address.');
- return new URL(path,url.origin).href;
-}
-async function request(settings:Settings,path:string,body?:unknown,token=settings.deviceToken) {
- const response=await fetch(apiUrl(settings,path),{method:body?'POST':'GET',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});
- const data=await response.json() as Record<string,unknown>;
- if(!response.ok) throw new Error(typeof data.error==='string'?data.error:'Server request failed');
- return data;
-}
 async function configureUninstall(settings:Settings) {
  if (settings.deviceId && settings.deviceToken) {
   const url=new URL(apiUrl(settings,'/uninstall')); url.searchParams.set('device',settings.deviceId);
@@ -35,12 +25,12 @@ async function sync() {
  const settings=await getSettings();
  if(!settings.deviceId || !settings.deviceToken) return;
  try {
-  const data=await request(settings,`/api/settings/${settings.deviceId}?date=${todayKey()}`);
-  const sites=sitesSchema.parse(data.sites);
+  const data=await fetchSettings(settings);
+  const sites=data.sites;
   await saveSettings({...settings,sites});
   await chrome.storage.local.set({overrides:data.overrides??[]});
   const usage=await getUsage();
-  for(let i=0;i<usage.length;i+=100) await request(settings,'/api/usage/batch',{records:usage.slice(i,i+100)});
+  await reportUsage(settings,usage);
   await chrome.storage.local.set({lastSync:Date.now(),syncError:''});
  } catch(error) { await chrome.storage.local.set({syncError:error instanceof Error?error.message:'Sync failed'}); }
 }
