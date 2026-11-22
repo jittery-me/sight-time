@@ -32,10 +32,11 @@ describe('usage helpers', () => {
     ).toBe(0));
 });
 describe('storage areas', () => {
+  const localGet = vi.fn();
   beforeEach(() =>
     vi.stubGlobal('chrome', {
       storage: {
-        local: { get: vi.fn().mockResolvedValue({}), set: vi.fn() },
+        local: { get: localGet.mockReset().mockResolvedValue({}), set: vi.fn() },
         sync: { get: vi.fn().mockResolvedValue({}), set: vi.fn() },
       },
     }),
@@ -57,7 +58,7 @@ describe('storage areas', () => {
       { domain: 'x.com', date: '2000-01-01', minutes: 10 },
       { domain: 'x.com', date: todayKey(), minutes: 5 },
     ];
-    vi.mocked(chrome.storage.local.get).mockResolvedValueOnce({ usage: records });
+    localGet.mockResolvedValueOnce({ usage: records });
     expect(await getUsage()).toEqual([records[1]]);
     expect(chrome.storage.local.set).toHaveBeenCalledWith({ usage: [records[1]] });
   });
