@@ -1,4 +1,8 @@
-# Site Time Limiter
+# Sight Time
+
+<img src="design/branding/sight-time-logo-concept-v4.png" alt="Sight Time logo" width="400">
+
+**Make time visible.** Sight Time helps kids see how much website time they have left and gives families a clear point to move on to the next activity.
 
 A TypeScript monorepo for a Manifest V3 Chrome extension, a Cloudflare Workers + D1 API, and a React parent dashboard served by the same Worker.
 
@@ -12,6 +16,8 @@ The extension enforces local daily domain limits with a parent PIN. A paired bro
 - A Cloudflare account for remote D1 and deployment; Google OAuth clients for live authentication.
 
 ```sh
+git clone https://github.com/irlevesque/sight-time.git
+cd sight-time
 pnpm install --frozen-lockfile
 pnpm lint
 pnpm test

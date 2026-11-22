@@ -1,14 +1,14 @@
-# Chrome Web Store listing
+# Sight Time Chrome Web Store listing
 
-**Name:** Site Time Limiter  
-**Short description:** Parent-managed daily website limits with media-aware tracking and a private family dashboard.  
-**Category:** Productivity  
-**Audience:** Parents managing a child's personal browser.  
-**Version:** 0.1.0
+- **Name:** Sight Time
+- **Short description:** Help kids see how much website time they have left with daily limits and a parent dashboard.
+- **Category:** Productivity
+- **Audience:** Parents managing a child's personal browser.
+- **Version:** 0.1.0
 
 ## Detailed description
 
-Help your family make room for life beyond the screen.
+Sight Time helps kids see how much time they have left on sites like YouTube. Set a daily allowance together so everyone knows when it’s time to move on.
 
 - Choose a daily time allowance for each website.
 - Protect local settings with a parent PIN.

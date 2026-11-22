@@ -1,4 +1,4 @@
-# Site Time Limiter privacy policy
+# Sight Time privacy policy
 
 Last updated: November 21, 2026
 
@@ -6,7 +6,7 @@ Deployment draft: the site owner must replace CONFIGURE_OPERATOR_NAME and CONFIG
 
 ## Who operates this service
 
-CONFIGURE_OPERATOR_NAME operates this deployment of Site Time Limiter. Questions and deletion requests can be sent to CONFIGURE_SUPPORT_EMAIL. This extension is intended for a parent or guardian to configure transparently with their family.
+CONFIGURE_OPERATOR_NAME operates this deployment of Sight Time. Questions and deletion requests can be sent to CONFIGURE_SUPPORT_EMAIL. This extension is intended for a parent or guardian to configure transparently with their family.
 
 ## Data used on your browser
 

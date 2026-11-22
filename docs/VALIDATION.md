@@ -1,4 +1,4 @@
-# Validation and release checks
+# Sight Time validation and release checks
 
 ## Automated verification — November 21, 2026
 
