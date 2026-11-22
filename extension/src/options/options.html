@@ -1,1 +1,120 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Parent settings · Site Time Limiter</title><link rel="stylesheet" href="./options.css"></head><body><main><header><small>SITE TIME LIMITER</small><h1>Parent settings</h1><p>Make room for a balanced day.</p></header><p id="status" role="status" aria-live="polite"></p><section id="gate"><h2 id="gate-title">Unlock settings</h2><form id="pin-form"><label>Parent PIN<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" required autocomplete="off"></label><label id="confirm-label" hidden>Confirm PIN<input id="confirm" type="password" inputmode="numeric" autocomplete="off"></label><button id="pin-submit">Unlock</button></form></section><div id="settings" hidden><button id="lock" class="secondary">Lock settings</button><section><h2>Daily site limits</h2><p id="paired-note" hidden>This device is paired. Manage its limits in the parent dashboard.</p><ul id="sites"></ul><form id="site-form"><label>Site domain<input id="domain" placeholder="youtube.com" required></label><label>Daily minutes<input id="minutes" type="number" min="1" max="1440" value="30" required></label><button>Add site</button></form></section><section><h2>Connect to your dashboard</h2><form id="connection"><label>API address<input id="api-url" type="url" required placeholder="https://your-worker.workers.dev"></label><button>Save settings</button></form><p>Save your address before pairing. Settings work locally until you pair.</p><form id="pair-form"><label>Pairing code<input id="code" minlength="6" maxlength="6" required autocomplete="off"></label><label>Device name<input id="device-name" value="My Chromebook" maxlength="80" required></label><button>Pair device</button></form><button id="google" class="secondary">Sign in with Google</button><button id="sync" class="secondary">Sync now</button><p id="connection-status"></p></section><section><h2>Change PIN</h2><form id="change-pin"><label>New PIN<input id="new-pin" type="password" inputmode="numeric" pattern="[0-9]{4,12}" required></label><label>Confirm new PIN<input id="new-confirm" type="password" inputmode="numeric" required></label><button>Update PIN</button></form></section></div></main><script type="module" src="./options.ts"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parent settings · Site Time Limiter</title>
+    <link rel="stylesheet" href="./options.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <small>SITE TIME LIMITER</small>
+        <h1>Parent settings</h1>
+        <p>Make room for a balanced day.</p>
+      </header>
+      <p id="status" role="status" aria-live="polite"></p>
+      <section id="gate">
+        <h2 id="gate-title">Unlock settings</h2>
+        <form id="pin-form">
+          <label
+            >Parent PIN<input
+              id="pin"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]{4,12}"
+              minlength="4"
+              maxlength="12"
+              required
+              autocomplete="off" /></label
+          ><label id="confirm-label" hidden
+            >Confirm PIN<input
+              id="confirm"
+              type="password"
+              inputmode="numeric"
+              autocomplete="off" /></label
+          ><button id="pin-submit">Unlock</button>
+        </form>
+      </section>
+      <div id="settings" hidden>
+        <button id="lock" class="secondary">Lock settings</button>
+        <section>
+          <h2>Daily site limits</h2>
+          <p id="paired-note" hidden>
+            This device is paired. Manage its limits in the parent dashboard.
+          </p>
+          <ul id="sites"></ul>
+          <form id="site-form">
+            <label>Site domain<input id="domain" placeholder="youtube.com" required /></label
+            ><label
+              >Daily minutes<input
+                id="minutes"
+                type="number"
+                min="1"
+                max="1440"
+                value="30"
+                required /></label
+            ><button>Add site</button>
+          </form>
+        </section>
+        <section>
+          <h2>Connect to your dashboard</h2>
+          <form id="connection">
+            <label
+              >API address<input
+                id="api-url"
+                type="url"
+                required
+                placeholder="https://your-worker.workers.dev" /></label
+            ><button>Save settings</button>
+          </form>
+          <p>Save your address before pairing. Settings work locally until you pair.</p>
+          <form id="pair-form">
+            <label
+              >Pairing code<input
+                id="code"
+                minlength="6"
+                maxlength="6"
+                required
+                autocomplete="off" /></label
+            ><label
+              >Device name<input
+                id="device-name"
+                value="My Chromebook"
+                maxlength="80"
+                required /></label
+            ><button>Pair device</button>
+          </form>
+          <button id="google" class="secondary">Sign in with Google</button
+          ><button id="sync" class="secondary">Sync now</button>
+          <p id="connection-status"></p>
+          <button id="unpair" class="secondary" hidden>Disconnect dashboard</button>
+          <p id="unpair-note" hidden>
+            Disconnecting keeps local limits and usage. Remove the old device from the dashboard to
+            delete its cloud records.
+          </p>
+        </section>
+        <section>
+          <h2>Change PIN</h2>
+          <form id="change-pin">
+            <label
+              >New PIN<input
+                id="new-pin"
+                type="password"
+                inputmode="numeric"
+                pattern="[0-9]{4,12}"
+                required /></label
+            ><label
+              >Confirm new PIN<input
+                id="new-confirm"
+                type="password"
+                inputmode="numeric"
+                required /></label
+            ><button>Update PIN</button>
+          </form>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./options.ts"></script>
+  </body>
+</html>
