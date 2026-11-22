@@ -1,0 +1,6 @@
+node_modules/
+**/dist/
+**/dist.zip
+**/.wrangler/
+pnpm-lock.yaml
+dashboard/public/privacy.html

@@ -24,13 +24,13 @@ This is a cooperative parental tool. It cannot prevent uninstalling, profile cha
 
 ## Permissions justification
 
-| Permission | Purpose |
-| --- | --- |
-| storage | Save local PIN hash, settings, usage, device credentials, and a short unlock session. |
-| alarms | Refresh paired rules, overrides, and upload usage about every five minutes. |
-| tabs | Associate reports with the sender's real top-level website. |
-| identity | Optional parent Google sign-in from the options page. |
-| scripting | Inspect custom media player state in the page's main JavaScript world. |
+| Permission               | Purpose                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| storage                  | Save local PIN hash, settings, usage, device credentials, and a short unlock session.                                                |
+| alarms                   | Refresh paired rules, overrides, and upload usage about every five minutes.                                                          |
+| tabs                     | Associate reports with the sender's real top-level website.                                                                          |
+| identity                 | Optional parent Google sign-in from the options page.                                                                                |
+| scripting                | Inspect custom media player state in the page's main JavaScript world.                                                               |
 | Host access to all sites | Allow parents to choose any HTTP(S) domain and display its blocking overlay. No page contents or full browsing history are uploaded. |
 
 The extension bundles all executable code; no remotely hosted code is loaded.
