@@ -96,8 +96,10 @@ The backend deployment includes the API in `worker/`, the React dashboard in `da
 
    ```sh
    pnpm --filter dashboard build
-   pnpm --filter worker deploy
+   pnpm --filter worker run deploy
    ```
+
+   Keep `run` in the second command. It invokes the Worker's Wrangler script. The built-in `pnpm deploy` command copies a workspace package to a local directory and asks for that directory as an argument.
 
 6. **Verify the deployment.** Open the HTTPS URL printed by Wrangler and sign in with the parent Google account. If the URL differs from the one you registered, update both URI fields in the Google OAuth client and `APP_ORIGIN` in Wrangler, then deploy again. Open `/privacy.html` and confirm it shows the operator and email you set. Check that an unauthenticated request to `/api/auth/me` returns HTTP 401.
 
