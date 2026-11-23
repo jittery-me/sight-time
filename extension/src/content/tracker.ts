@@ -73,8 +73,7 @@ function checkLimit() {
       title = document.createElement('h1'),
       text = document.createElement('p');
     title.textContent = 'Time for a break';
-    text.textContent =
-      'Your daily time for this site is used up. Ask your parent for extra time, or come back tomorrow.';
+    text.textContent = 'Let’s go exploring!';
     card.append(title, text);
     shadow.append(style, card);
     document.documentElement.append(overlay);
