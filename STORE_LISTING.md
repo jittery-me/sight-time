@@ -24,14 +24,13 @@ This is a cooperative parental tool. It cannot prevent uninstalling, profile cha
 
 ## Permissions justification
 
-| Permission               | Purpose                                                                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| storage                  | Save local PIN hash, settings, usage, device credentials, and a short unlock session.                                                |
-| alarms                   | Refresh paired rules, overrides, and upload usage about every five minutes.                                                          |
-| tabs                     | Associate reports with the sender's real top-level website.                                                                          |
-| identity                 | Optional parent Google sign-in from the options page.                                                                                |
-| scripting                | Inspect custom media player state in the page's main JavaScript world.                                                               |
-| Host access to all sites | Allow parents to choose any HTTP(S) domain and display its blocking overlay. No page contents or full browsing history are uploaded. |
+| Permission                   | Purpose                                                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| storage                      | Save local PIN hash, settings, usage, device credentials, and a short unlock session.                                                |
+| alarms                       | Refresh paired rules, overrides, and upload usage about every five minutes.                                                          |
+| identity                     | Optional parent Google sign-in from the options page.                                                                                |
+| scripting                    | Inspect custom media player state in the page's main JavaScript world.                                                               |
+| Host access to HTTP(S) sites | Allow parents to choose any HTTP(S) domain and display its blocking overlay. No page contents or full browsing history are uploaded. |
 
 The extension bundles all executable code; no remotely hosted code is loaded.
 
@@ -39,7 +38,11 @@ The extension bundles all executable code; no remotely hosted code is loaded.
 
 Use these answers on the **Privacy practices** tab of the developer dashboard. Chrome requires disclosure even for data handled only on the device, so the local PIN and local usage totals are included below.
 
-**Single purpose:** «Help a parent or guardian set and enforce daily time limits for specific websites in a child’s Chrome browser, with a local parent PIN and an optional synced parent dashboard.»
+**Single purpose:** Help a parent or guardian set and enforce daily time limits for specific websites in a child’s Chrome browser, with a local parent PIN and an optional synced parent dashboard.
+
+### Host permission justification
+
+Sight Time is a parental-control extension. A parent chooses arbitrary websites after installation — for example youtube.com, roblox.com, or a school site — and sets a daily allowance for each one. The extension must detect when the child opens any of those sites, count active and media time, pause media, and show the blocking overlay at the limit. That has to happen automatically on navigation and in background tabs, without a user gesture. Because the list of sites is chosen later and can change from the paired dashboard, it cannot be expressed as fixed host patterns in the manifest. `activeTab` is insufficient because enforcement must run without user action, and per-site optional permissions cannot be requested when rules arrive from the dashboard. Access is limited to HTTP(S) pages. The extension reads only the hostname and media play state, and it stores or uploads usage only for parent-configured domains.
 
 ### Data usage
 

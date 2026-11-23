@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "description": "Parent-managed daily site limits with media-aware tracking.",
   "minimum_chrome_version": "127",
-  "permissions": ["storage", "alarms", "tabs", "identity", "scripting"],
-  "host_permissions": ["<all_urls>"],
+  "permissions": ["storage", "alarms", "identity", "scripting"],
+  "host_permissions": ["http://*/*", "https://*/*"],
   "background": { "service_worker": "src/background/service-worker.ts", "type": "module" },
   "content_scripts": [
     {
