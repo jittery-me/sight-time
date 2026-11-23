@@ -48,7 +48,7 @@ These checks have **not** been performed in a real Chrome/ChromeOS session. Conf
 7. **Removal:** Remove a paired extension while online. Confirm the opened removal page records an alert for that device. Test offline removal and document that delivery is best effort. Confirm normal device API credentials cannot trigger removal. No email/SMS is expected.
 8. **Recovery and deletion:** Delete a device in the dashboard, verify credential rejection, and unlock/disconnect the extension locally before re-pairing. Confirm cloud rules/usage/overrides are removed by device deletion and local limits survive disconnect.
 9. **Incognito and multiple profiles:** Explicitly enable incognito where permitted. Confirm shared totals and background media behavior. Verify that another browser profile is outside the extension's scope. Test with the actual Family Link approval/device policy.
-10. **Publishing:** Replace operator/support placeholders, deploy the Worker, verify its public policy URL, test the stable Store extension ID with the Chrome OAuth client, capture real screenshots, and complete the listing declarations. Install the Store build on a personal supervised Chromebook and repeat checks 1–8.
+10. **Publishing:** Set the privacy operator name and support email in Wrangler, deploy the Worker, and verify that its public policy shows those details. Test the stable Store extension ID with the Chrome OAuth client, capture real screenshots, and complete the listing declarations. Install the Store build on a personal supervised Chromebook and repeat checks 1–8.
 
 ## Deliberate implementation decisions
 

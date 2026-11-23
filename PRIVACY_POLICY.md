@@ -2,11 +2,11 @@
 
 Last updated: November 21, 2026
 
-Deployment draft: the site owner must replace CONFIGURE_OPERATOR_NAME and CONFIGURE_SUPPORT_EMAIL before publishing this policy or submitting the extension to the Chrome Web Store.
-
 ## Who operates this service
 
-CONFIGURE_OPERATOR_NAME operates this deployment of Sight Time. Questions and deletion requests can be sent to CONFIGURE_SUPPORT_EMAIL. This extension is intended for a parent or guardian to configure transparently with their family.
+<!-- privacy-contact -->
+
+This extension is intended for a parent or guardian to configure transparently with their family.
 
 ## Data used on your browser
 
@@ -36,7 +36,7 @@ When paired, Chrome is given a removal URL containing the device identifier and 
 
 Unpaired settings and usage stay on the browser. Removing the extension or clearing its storage removes that local data. Pairing codes expire after five minutes; expired unused device placeholders are removed when another pairing code is generated.
 
-Cloud records remain until the parent deletes the device or the operator deletes the account. Deleting a device in the dashboard deletes its rules, usage, overrides, pairing information, and removal status and revokes its API credential. It does not erase an installed browser's existing local rules or credentials remotely. Parent account records remain until account deletion is requested. Contact CONFIGURE_SUPPORT_EMAIL to request deletion of the parent account and its linked devices. Hosting backups or infrastructure logs may persist under the hosting provider's retention practices.
+Cloud records remain until the parent deletes the device or the operator deletes the account. Deleting a device in the dashboard deletes its rules, usage, overrides, pairing information, and removal status and revokes its API credential. It does not erase an installed browser's existing local rules or credentials remotely. Parent account records remain until account deletion is requested. Use the privacy contact above to request deletion of the parent account and its linked devices. Hosting backups or infrastructure logs may persist under the hosting provider's retention practices.
 
 ## Your choices
 

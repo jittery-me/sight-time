@@ -7,6 +7,7 @@ const content = source
   .trim()
   .split(/\n\n+/)
   .map((block) => {
+    if (block === '<!-- privacy-contact -->') return block;
     if (block.startsWith('# ')) return `<h1>${escape(block.slice(2))}</h1>`;
     if (block.startsWith('## ')) return `<h2>${escape(block.slice(3))}</h2>`;
     return `<p>${escape(block.replaceAll('\n', ' '))}</p>`;

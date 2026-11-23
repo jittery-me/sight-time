@@ -85,14 +85,21 @@ The backend deployment includes the API in `worker/`, the React dashboard in `da
 
    The dashboard reads its ID at build time. `GOOGLE_EXTENSION_CLIENT_ID` is needed only for Google sign-in inside the extension. See the [publishing steps](#4-publish-to-the-chrome-web-store) for that client.
 
-5. **Build and deploy.** Replace the operator name and support email in [the privacy policy](PRIVACY_POLICY.md), then run these commands from the repo root. The Worker serves the files from `dashboard/dist/`, including the generated privacy page.
+5. **Set the public privacy contact, then build and deploy.** Add these two lines to the existing `[vars]` section of `worker/wrangler.toml`. Use the name of the person or organization running the service and an email address that can receive privacy questions and deletion requests. Both values appear on the public policy page.
+
+   ```toml
+   PRIVACY_OPERATOR_NAME = "Your name or organization"
+   PRIVACY_SUPPORT_EMAIL = "privacy@example.com"
+   ```
+
+   The Worker adds these details when someone opens `/privacy.html`. The [policy text](PRIVACY_POLICY.md) is shared across deployments. Run these commands from the repo root.
 
    ```sh
    pnpm --filter dashboard build
    pnpm --filter worker deploy
    ```
 
-6. **Verify the deployment.** Open the HTTPS URL printed by Wrangler and sign in with the parent Google account. If the URL differs from the one you registered, update both URI fields in the Google OAuth client and `APP_ORIGIN` in Wrangler, then deploy again. Check that `/privacy.html` serves your policy and that an unauthenticated request to `/api/auth/me` returns HTTP 401.
+6. **Verify the deployment.** Open the HTTPS URL printed by Wrangler and sign in with the parent Google account. If the URL differs from the one you registered, update both URI fields in the Google OAuth client and `APP_ORIGIN` in Wrangler, then deploy again. Open `/privacy.html` and confirm it shows the operator and email you set. Check that an unauthenticated request to `/api/auth/me` returns HTTP 401.
 
 ### 2. Install the Chrome extension
 

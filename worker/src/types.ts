@@ -4,6 +4,8 @@ export interface Env {
   GOOGLE_CLIENT_ID: string;
   GOOGLE_EXTENSION_CLIENT_ID: string;
   APP_ORIGIN: string;
+  PRIVACY_OPERATOR_NAME?: string;
+  PRIVACY_SUPPORT_EMAIL?: string;
 }
 export interface GoogleUser {
   sub: string;

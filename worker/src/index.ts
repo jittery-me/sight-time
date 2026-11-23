@@ -1,7 +1,9 @@
 import { Hono } from 'hono';
+import type { Context } from 'hono';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import { bodyLimit } from 'hono/body-limit';
+import { html } from 'hono/html';
 import type { AppEnv } from './types';
 import { HTTPException } from 'hono/http-exception';
 import { ZodError } from 'zod';
@@ -36,6 +38,29 @@ app.route('/api/settings', settingsRoutes);
 app.route('/api/usage', usageRoutes);
 app.route('/api/overrides', overridesRoutes);
 app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404));
+async function servePrivacyPolicy(c: Context<AppEnv>) {
+  const asset = await c.env.ASSETS.fetch('https://assets.local/privacy');
+  const contactMarker = '<!-- privacy-contact -->';
+  const policy = await asset.text();
+  if (!asset.ok || !policy.includes(contactMarker)) {
+    return c.text('The privacy policy is temporarily unavailable.', 503);
+  }
+
+  const operator = c.env.PRIVACY_OPERATOR_NAME?.trim();
+  const email = c.env.PRIVACY_SUPPORT_EMAIL?.trim();
+  const contact =
+    operator && email
+      ? html`<p>
+          ${operator} operates this deployment of Sight Time. Send questions and deletion requests
+          to ${email}.
+        </p>`
+      : '<p>For privacy questions and deletion requests, contact the person who set up this deployment.</p>';
+
+  c.header('Cache-Control', 'no-store');
+  return c.html(policy.replace(contactMarker, () => contact.toString()));
+}
+app.get('/privacy', servePrivacyPolicy);
+app.get('/privacy.html', servePrivacyPolicy);
 app.get('/uninstall', async (c) => {
   const device = c.req.query('device'),
     token = c.req.query('token');
