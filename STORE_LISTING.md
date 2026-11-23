@@ -47,6 +47,21 @@ The extension bundles all executable code; no remotely hosted code is loaded.
 - Publish unlisted or public as appropriate, record the stable extension ID, and ensure the Chrome OAuth client targets that ID. Rebuild after updating the client ID.
 - Family Link and organization policy may restrict installation or incognito access. Verify the current policy on the target device rather than promising universal support.
 
+## Store assets
+
+Ready-to-upload images are in [`design/store/`](design/store). They use illustrative sample data and the example API origin.
+
+| Asset            | File                             | Size     |
+| ---------------- | -------------------------------- | -------- |
+| Screenshot 1     | `screenshot-1-popup.png`         | 1280×800 |
+| Screenshot 2     | `screenshot-2-settings.png`      | 1280×800 |
+| Screenshot 3     | `screenshot-3-devices.png`       | 1280×800 |
+| Screenshot 4     | `screenshot-4-device-detail.png` | 1280×800 |
+| Small promo tile | `promo-tile-440x280.png`         | 440×280  |
+| Marquee tile     | `promo-marquee-1400x560.png`     | 1400×560 |
+
+Screenshots show the popup, PIN-protected parent settings, the paired device list, and one device's limits and activity. Upload them in that order. The PNGs are 24-bit with no alpha channel.
+
 ## Package
 
 Run `pnpm package`. Upload `extension/dist.zip`; `manifest.json` is at the archive root. Do not upload the source repository or a zip containing a surrounding `dist/` folder.
