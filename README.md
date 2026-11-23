@@ -24,6 +24,25 @@ pnpm install --frozen-lockfile
 
 The backend deployment includes the API in `worker/`, the React dashboard in `dashboard/`, and a remote D1 database. The dashboard and API share one public HTTPS origin. You can skip this section if you already have the URL of a working Sight Time deployment.
 
+#### Keep deployment values out of Git (optional)
+
+`worker/wrangler.toml` is the committed template. To keep your database ID, Worker origin, Google client ID, and privacy contact out of a public repository, edit an untracked copy instead.
+
+```sh
+cp worker/wrangler.toml worker/wrangler.local.toml
+```
+
+Make the edits in `worker/wrangler.local.toml` wherever the steps below mention `worker/wrangler.toml`, and add `--config wrangler.local.toml` to each Wrangler command. For example:
+
+```sh
+pnpm --filter worker exec wrangler d1 execute DB --config wrangler.local.toml --remote --file src/db/schema.sql
+pnpm --filter worker run deploy --config wrangler.local.toml
+```
+
+`worker/wrangler.local.toml` is listed in `.gitignore`. Keep the copy in `worker/`, because Wrangler resolves `main` and the assets directory relative to the configuration file. When the committed template changes, re-copy it and reapply your values. `.dev.vars` and `.env` files only configure local development; Wrangler ignores them on deploy.
+
+None of the values above are secrets, so they do not need `wrangler secret put`. OAuth client IDs are public by design, and the privacy contact is meant to be published.
+
 1. Sign in to the Cloudflare account that will own the Worker. Reuse the D1 database in [the Wrangler configuration](worker/wrangler.toml) if it belongs to that account. Otherwise, create a database and keep its UUID.
 
    ```sh
