@@ -1,6 +1,6 @@
 # Sight Time privacy policy
 
-Last updated: November 21, 2026
+Last updated: November 22, 2026
 
 ## Who operates this service
 
@@ -41,6 +41,10 @@ Cloud records remain until the parent deletes the device or the operator deletes
 ## Your choices
 
 Use local-only mode, choose the sites you configure, sign out of the dashboard, delete paired devices, clear local extension storage, or uninstall the extension. Incognito tracking requires explicitly enabling the extension in incognito, where Chrome and device policy permit it. Other browser profiles and browsers are outside this extension's scope.
+
+## Limited use
+
+Sight Time uses user data only to provide the parental controls and optional dashboard described in this policy. Its use of information received from Chrome extension APIs and Google APIs adheres to the Chrome Web Store User Data Policy and the Google API Services User Data Policy, including the Limited Use requirements. Data is not used for advertising, profiling, creditworthiness, or sale.
 
 ## Changes
 

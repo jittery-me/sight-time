@@ -35,6 +35,37 @@ This is a cooperative parental tool. It cannot prevent uninstalling, profile cha
 
 The extension bundles all executable code; no remotely hosted code is loaded.
 
+## Privacy practices
+
+Use these answers on the **Privacy practices** tab of the developer dashboard. Chrome requires disclosure even for data handled only on the device, so the local PIN and local usage totals are included below.
+
+**Single purpose:** «Help a parent or guardian set and enforce daily time limits for specific websites in a child’s Chrome browser, with a local parent PIN and an optional synced parent dashboard.»
+
+### Data usage
+
+Select these categories:
+
+- **Personally identifiable information.** The optional dashboard stores the parent’s Google account email and display name to authenticate the parent and label the account. Parents choose a name for each paired browser, such as “Child’s Chromebook.” No child names, addresses, phone numbers, or government identifiers are collected.
+- **Authentication information.** The extension stores a salted hash of the parent’s locally chosen 4–12 digit PIN and never transmits the PIN. The dashboard keeps a short-lived Google OAuth session token in browser session storage. Paired browsers use a device credential; the backend stores only hashes of the device and uninstall credentials. Google OAuth tokens are sent to the backend for verification and are not saved in its database.
+- **Web history.** The extension checks the hostname of the active top-level page locally to see whether it matches a parent-configured site. It stores and uploads only the configured domain, calendar date, and aggregate minutes. It does not store or transmit URLs, paths, page titles, search terms, or usage for unconfigured sites.
+- **User activity.** For configured sites only, the extension measures time the page is visible and whether video or audio is playing, so the timer pauses when media pauses. Only aggregate daily minutes are stored and synced. No clicks, keystrokes, mouse movement, scrolling, or screenshots are recorded.
+
+Leave these categories unselected:
+
+- **Health information**, **financial and payment information**, **personal communications**, and **location** are not collected.
+- **Website content** is not collected. The extension inspects whether a media element on a configured site is playing, but it does not read, store, or transmit page text, images, video, audio, or links.
+- **User-generated content** is not collected.
+
+### Limited use certifications
+
+Select all three certification checkboxes:
+
+1. The extension does not sell or transfer user data to third parties outside the approved use cases.
+2. The extension does not use or transfer user data for purposes unrelated to its single purpose.
+3. The extension does not use or transfer user data to determine creditworthiness or for lending purposes.
+
+**Privacy policy URL:** the deployed `/privacy.html` address, for example `https://sight-time.example.com/privacy.html`. Confirm `PRIVACY_OPERATOR_NAME` and `PRIVACY_SUPPORT_EMAIL` are set for that deployment before submitting.
+
 ## Before submission
 
 - Configure both Google OAuth clients and your Worker origin; see README.md.
