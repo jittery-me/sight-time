@@ -2,6 +2,14 @@ import { normalizeDomain } from '../lib/domains';
 import type { SiteLimit } from '../types';
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = (id: string) => el<HTMLInputElement>(id).value.trim();
+for (const id of ['pin', 'confirm', 'new-pin', 'new-confirm']) {
+  const field = el<HTMLInputElement>(id);
+  field.addEventListener('input', () => {
+    field.setCustomValidity(
+      !field.value || /^\d{4,12}$/.test(field.value) ? '' : 'Use 4 to 12 digits.',
+    );
+  });
+}
 let sites: SiteLimit[] = [],
   hasPin = false,
   paired = false;

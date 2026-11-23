@@ -16,6 +16,10 @@
       <p id="status" role="status" aria-live="polite"></p>
       <section id="gate">
         <h2 id="gate-title">Unlock settings</h2>
+        <p class="pin-hint">
+          Use 4–12 digits. This PIN unlocks parent settings on this browser only — it is not your
+          Google account or dashboard password.
+        </p>
         <form id="pin-form">
           <label
             >Parent PIN<input
@@ -25,6 +29,8 @@
               pattern="[0-9]{4,12}"
               minlength="4"
               maxlength="12"
+              placeholder="4–12 digits"
+              title="Use 4 to 12 digits."
               required
               autocomplete="off" /></label
           ><label id="confirm-label" hidden
@@ -32,6 +38,12 @@
               id="confirm"
               type="password"
               inputmode="numeric"
+              pattern="[0-9]{4,12}"
+              minlength="4"
+              maxlength="12"
+              placeholder="4–12 digits"
+              title="Use 4 to 12 digits."
+              required
               autocomplete="off" /></label
           ><button id="pin-submit">Unlock</button>
         </form>
@@ -103,13 +115,24 @@
                 type="password"
                 inputmode="numeric"
                 pattern="[0-9]{4,12}"
-                required /></label
+                minlength="4"
+                maxlength="12"
+                placeholder="4–12 digits"
+                title="Use 4 to 12 digits."
+                required
+                autocomplete="off" /></label
             ><label
               >Confirm new PIN<input
                 id="new-confirm"
                 type="password"
                 inputmode="numeric"
-                required /></label
+                pattern="[0-9]{4,12}"
+                minlength="4"
+                maxlength="12"
+                placeholder="4–12 digits"
+                title="Use 4 to 12 digits."
+                required
+                autocomplete="off" /></label
             ><button>Update PIN</button>
           </form>
         </section>

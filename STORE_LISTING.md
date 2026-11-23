@@ -18,7 +18,7 @@ Sight Time helps kids see how much time they have left on sites like YouTube. Se
 - Keep enforcing the last saved limits offline.
 - See a removal alert in the dashboard when Chrome opens the uninstall link online.
 
-Setup: install the extension, create a parent PIN in Parent settings, and add website limits. To connect the dashboard, save your deployment's API address, generate a pairing code in the dashboard, then enter it in the extension. Pairing codes expire after five minutes.
+Setup: install the extension, create a parent PIN in Parent settings, and add website limits. The 4–12 digit PIN is stored only in that browser and is separate from the Google account used for the dashboard. To connect the dashboard, save your deployment's API address, generate a pairing code in the dashboard, then enter it in the extension. Pairing codes expire after five minutes.
 
 This is a cooperative parental tool. It cannot prevent uninstalling, profile changes, developer-tool tampering, clock changes, or use of another browser. It does not monitor Chrome internal pages. Embedded cross-origin media and browser throttling may affect timing. It does not send email alerts.
 
