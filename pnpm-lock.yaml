@@ -229,7 +229,7 @@ importers:
         version: 4.6.7
     devDependencies:
       '@crxjs/vite-plugin':
-        specifier: ^2.2.0
+        specifier: ^2.7.1
         version: 2.7.1(supports-color@10.2.2)(vite@6.4.6(@types/node@22.20.5))
       '@types/chrome':
         specifier: ^0.1.0

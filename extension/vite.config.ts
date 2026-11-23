@@ -13,6 +13,11 @@ export default defineConfig(({ mode }) => {
             client_id: env.VITE_GOOGLE_EXTENSION_CLIENT_ID || manifest.oauth2.client_id,
           },
         },
+        contentScripts: {
+          // Content scripts are classic scripts. Bundle this one as a self-contained IIFE so
+          // Chrome never has to import a chrome-extension:// module from the visited page.
+          standaloneFiles: ['src/content/tracker.ts'],
+        },
       }),
     ],
   };
