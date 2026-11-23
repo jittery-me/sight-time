@@ -68,7 +68,6 @@ export default function App() {
         </Routes>
       </main>
       <footer>
-        <span>Small boundaries. Bigger days.</span>
         <a href="/privacy.html">Privacy policy</a>
       </footer>
     </div>
