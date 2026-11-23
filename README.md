@@ -75,6 +75,8 @@ None of the values above are secrets, so they do not need `wrangler secret put`.
 
    Once you have the URL, continue directly to Google Cloud in step 3. The terminal command in step 5 creates the `sight-time` application and makes it appear in the list. If your account has no subdomain and you can only register one through Wrangler, run step 5 once to get the URL it prints, then return to steps 3 and 4 before deploying again. [Cloudflare CLI deployment](https://developers.cloudflare.com/workers/get-started/guide/#4-deploy-your-project)
 
+   To serve the app from a domain you own instead, follow the `workers.dev` steps first, then switch the origin with [Serve on your own domain](#serve-on-your-own-domain-instead-of-workersdev-optional).
+
 3. **Set up Google sign-in for the parent dashboard.** Open the [Google Cloud Console](https://console.cloud.google.com/) in your browser and sign in with the Google account you want to use to administer sign-in. A Google Cloud project holds the sign-in settings. Cloudflare still hosts the app and database.
 
    1. Use the project selector at the top of the console to select a project, or open [New Project](https://console.cloud.google.com/projectcreate). Name the new project **Sight Time**, select **No organization** if you’re using a personal account and that option is shown, then click **Create**. Once it’s created, select it in the project selector. [Google Cloud project setup](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects)
@@ -121,6 +123,37 @@ None of the values above are secrets, so they do not need `wrangler secret put`.
    Keep `run` in the second command. It invokes the Worker's Wrangler script. The built-in `pnpm deploy` command copies a workspace package to a local directory and asks for that directory as an argument.
 
 6. **Verify the deployment.** Open the HTTPS URL printed by Wrangler and sign in with the parent Google account. If the URL differs from the one you registered, update both URI fields in the Google OAuth client and `APP_ORIGIN` in Wrangler, then deploy again. Open `/privacy.html` and confirm it shows the operator and email you set. Check that an unauthenticated request to `/api/auth/me` returns HTTP 401.
+
+#### Serve on your own domain instead of workers.dev (optional)
+
+A Worker can answer on a hostname you own instead of its `*.workers.dev` URL, with no code changes: the API and dashboard keep sharing one origin. The hostname's zone must be active in the same Cloudflare account that owns the Worker and D1 database. If the domain is registered elsewhere, add it to Cloudflare and point its nameservers there first. [Cloudflare custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
+
+Pick the hostname, for example `sight-time.example.com`, and add these lines at the top level of `worker/wrangler.toml` (or your untracked `worker/wrangler.local.toml`):
+
+```toml
+routes = [
+  { pattern = "sight-time.example.com", custom_domain = true }
+]
+workers_dev = false
+```
+
+`custom_domain = true` makes Wrangler create the DNS record and certificate for the hostname. Use a bare hostname with no path or wildcard. `workers_dev = false` disables the `*.workers.dev` URL; remove that line to keep both addresses working.
+
+Use the custom domain as the **Worker origin** everywhere the steps above use the `*.workers.dev` URL:
+
+- In step 4, set `APP_ORIGIN = "https://sight-time.example.com"`.
+- In step 3, register `https://sight-time.example.com` as the authorized JavaScript origin and `https://sight-time.example.com/login` as the redirect URI in the Google OAuth client.
+- In the extension, enter the same origin under **Parent settings → API address**, or set it as the default before packaging.
+- In the Chrome Web Store listing, use `https://sight-time.example.com/privacy.html` as the privacy policy URL.
+
+Build and deploy with the configuration file you edited:
+
+```sh
+pnpm --filter dashboard build
+pnpm --filter worker run deploy --config wrangler.local.toml
+```
+
+Omit `--config wrangler.local.toml` if you edited the committed `worker/wrangler.toml`. Wrangler prints the custom domain when the deployment finishes. Open it and repeat the checks in step 6. A hostname can serve only one Worker at a time, and DNS changes can take a few minutes to propagate.
 
 ### 2. Install the Chrome extension
 
