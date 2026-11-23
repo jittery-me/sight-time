@@ -34,5 +34,5 @@ export const DEFAULT_SETTINGS: Settings = {
   parentEmail: '',
   deviceId: '',
   deviceToken: '',
-  apiBaseUrl: 'https://CONFIGURE-WORKER.example',
+  apiBaseUrl: import.meta.env.VITE_API_BASE_URL || 'https://CONFIGURE-WORKER.example',
 };

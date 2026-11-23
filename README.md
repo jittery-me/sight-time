@@ -41,6 +41,14 @@ pnpm --filter worker run deploy --config wrangler.local.toml
 
 `worker/wrangler.local.toml` is listed in `.gitignore`. Keep the copy in `worker/`, because Wrangler resolves `main` and the assets directory relative to the configuration file. When the committed template changes, re-copy it and reapply your values. `.dev.vars` and `.env` files only configure local development; Wrangler ignores them on deploy.
 
+The extension likewise takes its deployment values from an untracked environment file at build time, so the committed manifest and defaults stay generic. Copy the example and fill in your Worker origin and, if you use Google sign-in inside the extension, its OAuth client ID:
+
+```sh
+cp extension/.env.example extension/.env.local
+```
+
+`extension/.env.local` is listed in `.gitignore`. The build reads `VITE_API_BASE_URL` into the extension defaults and `VITE_GOOGLE_EXTENSION_CLIENT_ID` into the packaged `manifest.json`, so you do not edit `extension/src/types.ts` or `extension/manifest.json` for a deployment.
+
 None of the values above are secrets, so they do not need `wrangler secret put`. OAuth client IDs are public by design, and the privacy contact is meant to be published.
 
 1. Sign in to the Cloudflare account that will own the Worker. Every deployment needs its own D1 database. If you already created one, keep its UUID; otherwise create one now.
@@ -232,9 +240,9 @@ Use this workflow to try synced limits, usage, and overrides with your local D1 
 
 This is the extension release workflow. For a release with dashboard pairing, deploy the [production backend](#1-deploy-the-cloudflare-backend) first so reviewers and users have an API and a privacy policy to open.
 
-1. Update the display name and version in [the extension manifest](extension/manifest.json). For a build preset to your production backend, set `DEFAULT_SETTINGS.apiBaseUrl` in [the extension defaults](extension/src/types.ts) to your public HTTPS Worker origin. Users can also enter the origin manually before pairing.
+1. Update the display name and version in [the extension manifest](extension/manifest.json). For a build preset to your production backend, put your public HTTPS Worker origin in `extension/.env.local` as `VITE_API_BASE_URL`; users can also enter the origin manually before pairing.
 2. Run `pnpm package` from the repository root. It builds and validates `extension/dist.zip`, with `manifest.json` at the ZIP root.
-3. In the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole), register a developer account if needed, then create an item and upload the ZIP to its draft. If you want Google sign-in inside the extension, use the draft’s extension ID to create a **Chrome extension** OAuth client in Google Cloud. Set that ID as `oauth2.client_id` in the manifest and as `GOOGLE_EXTENSION_CLIENT_ID` in the production Worker. Rebuild the ZIP, update the draft, and redeploy the Worker with the new client ID. [Chrome identity setup](https://developer.chrome.com/docs/extensions/how-to/integrate/oauth)
+3. In the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole), register a developer account if needed, then create an item and upload the ZIP to its draft. If you want Google sign-in inside the extension, use the draft’s extension ID to create a **Chrome extension** OAuth client in Google Cloud. Put that client ID in `extension/.env.local` as `VITE_GOOGLE_EXTENSION_CLIENT_ID` and as `GOOGLE_EXTENSION_CLIENT_ID` in the production Worker. Rebuild the ZIP, update the draft, and redeploy the Worker with the new client ID. [Chrome identity setup](https://developer.chrome.com/docs/extensions/how-to/integrate/oauth)
 4. Complete the listing, screenshots, privacy disclosures, and support details using [the listing draft](STORE_LISTING.md). Set the privacy policy URL to your deployed `/privacy.html`. Choose the visibility you want and submit for review. After approval and publication, use the resulting Store URL to install the extension. [Chrome Web Store publishing guide](https://developer.chrome.com/docs/webstore/publish)
 5. For later releases, increment the manifest version, run `pnpm package` again, and upload the new ZIP to the existing item. [Chrome Web Store update guide](https://developer.chrome.com/docs/webstore/update)
 
