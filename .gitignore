@@ -7,5 +7,5 @@ dist.zip
 !.env.example
 .dev.vars
 # Deployment-specific Wrangler configuration
-wrangler.local.toml
+wrangler.local.*
 coverage/
