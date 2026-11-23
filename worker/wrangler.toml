@@ -10,8 +10,8 @@ run_worker_first = ["/api/*", "/uninstall", "/privacy", "/privacy.html"]
 
 [[d1_databases]]
 binding = "DB"
-# Bind the existing Cloudflare database by ID.
-database_id = "380c0483-c87d-4de5-8f75-93e0325e198b"
+# Replace with the ID of your own D1 database.
+database_id = "YOUR_D1_DATABASE_UUID"
 
 [vars]
 GOOGLE_CLIENT_ID = "CONFIGURE_WEB_CLIENT_ID.apps.googleusercontent.com"

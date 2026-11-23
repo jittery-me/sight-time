@@ -26,7 +26,7 @@ The backend deployment includes the API in `worker/`, the React dashboard in `da
 
 #### Keep deployment values out of Git (optional)
 
-`worker/wrangler.toml` is the committed template. To keep your database ID, Worker origin, Google client ID, and privacy contact out of a public repository, edit an untracked copy instead.
+`worker/wrangler.toml` is the committed template and contains placeholders only, so the repository stays safe to publish with your deployment running elsewhere. To keep your database ID, Worker origin, Google client ID, and privacy contact out of a public repository, edit an untracked copy instead.
 
 ```sh
 cp worker/wrangler.toml worker/wrangler.local.toml
@@ -43,14 +43,14 @@ pnpm --filter worker run deploy --config wrangler.local.toml
 
 None of the values above are secrets, so they do not need `wrangler secret put`. OAuth client IDs are public by design, and the privacy contact is meant to be published.
 
-1. Sign in to the Cloudflare account that will own the Worker. Reuse the D1 database in [the Wrangler configuration](worker/wrangler.toml) if it belongs to that account. Otherwise, create a database and keep its UUID.
+1. Sign in to the Cloudflare account that will own the Worker. Every deployment needs its own D1 database. If you already created one, keep its UUID; otherwise create one now.
 
    ```sh
    pnpm --filter worker exec wrangler login
    pnpm --filter worker exec wrangler d1 create sight-time --update-config=false  # only if you need a new database
    ```
 
-   In `worker/wrangler.toml`, update the existing D1 entry with your database UUID. The Worker looks up the binding named `DB`. If Wrangler already added a separate entry with a binding such as `sight_time`, use its UUID in the `DB` entry.
+   Put that UUID in the `DB` entry of your Wrangler configuration. The committed [Wrangler configuration](worker/wrangler.toml) ships with the placeholder `YOUR_D1_DATABASE_UUID`. If you made an untracked copy, edit `worker/wrangler.local.toml` instead, and add `--config wrangler.local.toml` to every Wrangler command in this section. The Worker looks up the binding named `DB`. If Wrangler already added a separate entry with a binding such as `sight_time`, use its UUID in the `DB` entry.
 
    ```toml
    [[d1_databases]]
