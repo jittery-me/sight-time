@@ -357,6 +357,28 @@ td small {
   color: #738d65;
   margin-top: 4px;
 }
+.site-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.site-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  object-fit: contain;
+  background: #f0f3ea;
+}
+.site-icon-fallback {
+  display: inline-grid;
+  place-items: center;
+  background: #e3ecdb;
+  color: #3d6a4f;
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+}
 .number {
   width: 76px;
   padding: 8px;

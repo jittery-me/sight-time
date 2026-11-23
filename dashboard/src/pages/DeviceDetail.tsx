@@ -9,6 +9,29 @@ import {
   type Override,
   type Device,
 } from '../lib/api';
+
+function SiteIcon({ domain }: { domain: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed)
+    return (
+      <span className="site-icon site-icon-fallback" aria-hidden="true">
+        {domain.charAt(0).toUpperCase()}
+      </span>
+    );
+  return (
+    <img
+      className="site-icon"
+      src={`https://${domain}/favicon.ico`}
+      alt=""
+      width="20"
+      height="20"
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 export default function DeviceDetail() {
   const { id } = useParams();
   const [sites, setSites] = useState<Site[]>([]),
@@ -180,7 +203,10 @@ export default function DeviceDetail() {
                       return (
                         <tr key={site.domain}>
                           <td>
-                            <strong>{site.domain}</strong>
+                            <span className="site-name">
+                              <SiteIcon domain={site.domain} />
+                              <strong>{site.domain}</strong>
+                            </span>
                             {bonus > 0 && <small>+{bonus} bonus minutes</small>}
                           </td>
                           <td>
