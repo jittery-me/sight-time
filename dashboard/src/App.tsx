@@ -21,9 +21,7 @@ export default function App() {
     <div className="app">
       <header className="site-header">
         <Link className="brand" to="/">
-          <span className="brand-mark" aria-hidden="true">
-            ◷
-          </span>{' '}
+          <img className="brand-mark" src="/sight-time-icon.png" alt="" width="38" height="38" />
           Sight Time
         </Link>
         <nav>
