@@ -248,7 +248,7 @@ This is the extension release workflow. For a release with dashboard pairing, de
 
 ## Daily use
 
-The popup shows today's aggregate minutes and progress for each configured site. Match rules include subdomains; a more specific configured subdomain wins. `www.` is normalized away. Overlapping tabs on the same rule share wall-clock usage rather than charging twice. The tracker samples once per second and reports/checks with the service worker every ten seconds; very short visits may not be persisted before navigation. Machine suspension gaps are discarded. Enforcement uses the last successful rule sync while offline.
+The popup shows today's aggregate minutes and progress for each configured site. While browsing, a small in-page heads-up appears at 50%, 75%, and 90% of a site's daily allowance. Match rules include subdomains; a more specific configured subdomain wins. `www.` is normalized away. Overlapping tabs on the same rule share wall-clock usage rather than charging twice. The tracker samples once per second and reports/checks with the service worker every ten seconds; very short visits may not be persisted before navigation. Machine suspension gaps are discarded. Enforcement uses the last successful rule sync while offline.
 
 ## Data and security model
 

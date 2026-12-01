@@ -11,6 +11,7 @@
 Sight Time helps kids see how much time they have left on sites like YouTube. Set a daily allowance together so everyone knows when it’s time to move on.
 
 - Choose a daily time allowance for each website.
+- Get a heads-up at 50%, 75%, and 90% of a site’s daily time.
 - Protect local settings with a parent PIN.
 - Count playing video or audio even in a background tab; pause the timer when media pauses.
 - View daily site totals and manage paired devices in your parent dashboard.

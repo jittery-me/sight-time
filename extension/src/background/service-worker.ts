@@ -1,11 +1,44 @@
 import { z } from 'zod';
-import { getSettings, saveSettings, getUsage, saveUsage, todayKey } from '../lib/storage';
+import {
+  getSettings,
+  saveSettings,
+  getUsage,
+  getUsageForDomain,
+  saveUsage,
+  todayKey,
+} from '../lib/storage';
 import { hashPin, generateSalt, verifyPin } from '../lib/crypto';
 import { extractDomain, findMatchingLimit, normalizeDomain } from '../lib/domains';
 import { accountIntervals, type Interval } from '../lib/accounting';
+import { allowedMinutes, highestNewThreshold, NOTIFY_THRESHOLDS } from '../lib/tracking';
 import { apiUrl, apiRequest as request, fetchSettings, reportUsage } from '../lib/api';
-import type { Settings, Override } from '../types';
+import type { Settings, Override, Milestone } from '../types';
 import { inspectMedia } from '../lib/media';
+
+async function recordMilestone(
+  domain: string,
+  date: string,
+  used: number,
+  allowed: number,
+): Promise<Milestone | null> {
+  const { milestones = {} } = await chrome.storage.local.get<{
+    milestones?: Record<string, number[]>;
+  }>('milestones');
+  const key = `${domain}:${date}`;
+  const notified = milestones[key] ?? [];
+  const threshold = highestNewThreshold(used, allowed, notified);
+  const exhausted = allowed > 0 && used >= allowed;
+  if (threshold === null && (!exhausted || notified.length === NOTIFY_THRESHOLDS.length))
+    return null;
+  const next = exhausted
+    ? [...NOTIFY_THRESHOLDS]
+    : [...new Set([...notified, ...NOTIFY_THRESHOLDS.filter((t) => t <= threshold!)])];
+  const current = Object.fromEntries(
+    Object.entries(milestones).filter(([entry]) => entry.endsWith(`:${date}`)),
+  );
+  await chrome.storage.local.set({ milestones: { ...current, [key]: next } });
+  return exhausted ? null : { domain, used, allowed, threshold: threshold! };
+}
 
 let queue: Promise<unknown> = Promise.resolve();
 function serial<T>(action: () => Promise<T>): Promise<T> {
@@ -118,6 +151,14 @@ async function handle(message: Record<string, unknown>, sender: chrome.runtime.M
       await saveUsage(records);
       const current = Object.fromEntries(Object.entries(ledger).filter(([k]) => k.endsWith(date)));
       await chrome.storage.local.set({ ledger: { ...current, [key]: result.intervals } });
+      const state = await publicState();
+      if (result.addedMs > 0) {
+        const allowed = allowedMinutes(limit.dailyMinutes, limit.domain, date, state.overrides);
+        const used = getUsageForDomain(state.usage, limit.domain, date);
+        const milestone = await recordMilestone(limit.domain, date, used, allowed);
+        if (milestone) return { ...state, milestone };
+      }
+      return state;
     }
     return publicState();
   }

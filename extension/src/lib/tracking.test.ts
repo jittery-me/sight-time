@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { shouldTrack, allowedMinutes } from './tracking';
+import { shouldTrack, allowedMinutes, highestNewThreshold } from './tracking';
 it('counts visible browsing without media', () => expect(shouldTrack(true, [], false)).toBe(true));
 it('counts background playback', () => expect(shouldTrack(false, [true], false)).toBe(true));
 it('pauses paused media even in foreground', () =>
@@ -13,3 +13,12 @@ it('adds only matching same-day overrides', () =>
       { domain: 'a.com', date: '2025-01-01', extraMinutes: 50 },
     ]),
   ).toBe(15));
+it('returns the highest newly crossed usage threshold', () => {
+  expect(highestNewThreshold(14.9, 30, [])).toBe(null);
+  expect(highestNewThreshold(15, 30, [])).toBe(50);
+  expect(highestNewThreshold(23, 30, [50])).toBe(75);
+  expect(highestNewThreshold(28, 30, [50, 75])).toBe(90);
+  expect(highestNewThreshold(28, 30, [50, 75, 90])).toBe(null);
+});
+it('does not report thresholds without an allowance', () =>
+  expect(highestNewThreshold(10, 0, [])).toBe(null));

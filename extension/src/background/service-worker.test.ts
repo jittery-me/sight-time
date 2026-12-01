@@ -120,3 +120,34 @@ it('lets a PIN-unlocked parent disconnect revoked credentials and pair again', a
   expect(local).not.toHaveProperty('uninstallToken');
   expect(mockChrome.runtime.setUninstallURL).toHaveBeenCalledWith('');
 });
+it('reports each usage threshold once per site per day', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 10, 21, 12));
+  try {
+    local.settings = {
+      ...DEFAULT_SETTINGS,
+      sites: [{ domain: 'youtube.com', dailyMinutes: 0.05 }],
+    };
+    const now = Date.now(),
+      sender: chrome.runtime.MessageSender = {
+        id: extensionId,
+        url: 'https://www.youtube.com/watch',
+        tab: { id: 1, url: 'https://www.youtube.com/watch' } as chrome.tabs.Tab,
+        frameId: 0,
+      };
+    const update = (from: number, to: number) =>
+      send('USAGE_UPDATE', { intervals: [[now - from, now - to]] }, sender);
+    const milestones = [];
+    for (const response of [
+      await update(3000, 1000),
+      await update(1000, 500),
+      await update(500, 100),
+      await update(100, 0),
+    ])
+      if (response.milestone) milestones.push(response.milestone.threshold);
+    expect(milestones).toEqual([50, 75, 90]);
+    expect(local.milestones).toEqual({ 'youtube.com:2026-11-21': [50, 75, 90] });
+  } finally {
+    vi.useRealTimers();
+  }
+});

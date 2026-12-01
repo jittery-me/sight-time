@@ -7,6 +7,12 @@ export interface UsageRecord {
   date: string;
   minutes: number;
 }
+export interface Milestone {
+  domain: string;
+  used: number;
+  allowed: number;
+  threshold: number;
+}
 export interface Override {
   domain: string;
   date: string;

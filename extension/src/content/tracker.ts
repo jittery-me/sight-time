@@ -1,7 +1,7 @@
 import { extractDomain, findMatchingLimit } from '../lib/domains';
 import { todayKey, getUsageForDomain } from '../lib/storage';
 import { allowedMinutes, shouldTrack } from '../lib/tracking';
-import type { SiteLimit, UsageRecord, Override } from '../types';
+import type { SiteLimit, UsageRecord, Override, Milestone } from '../types';
 
 const domain = extractDomain(location.href);
 let sites: SiteLimit[] = [],
@@ -85,6 +85,59 @@ function checkLimit() {
   }
   if (blocked && overlay && !overlay.isConnected) document.documentElement.append(overlay);
 }
+let toast: HTMLDivElement | undefined;
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+let pendingMilestone: Milestone | undefined;
+function formatDuration(minutes: number) {
+  const seconds = Math.max(0, Math.round(minutes * 60));
+  if (seconds < 60) return `${seconds}s`;
+  const whole = Math.floor(seconds / 60),
+    rest = seconds % 60;
+  return rest ? `${whole}m ${rest}s` : `${whole}m`;
+}
+function showMilestone(milestone: Milestone) {
+  if (document.visibilityState === 'hidden') {
+    pendingMilestone = milestone;
+    return;
+  }
+  pendingMilestone = undefined;
+  const { domain, used, allowed } = milestone;
+  toast?.remove();
+  if (toastTimer) clearTimeout(toastTimer);
+  const host = document.createElement('div');
+  host.setAttribute('role', 'status');
+  host.setAttribute('aria-live', 'polite');
+  host.style.cssText =
+    'position:fixed!important;right:20px!important;bottom:20px!important;z-index:2147483646!important;';
+  const shadow = host.attachShadow({ mode: 'closed' });
+  const style = document.createElement('style');
+  style.textContent =
+    'section{box-sizing:border-box;width:320px;max-width:calc(100vw - 40px);background:#f6f7f1;color:#193a33;border:1px solid #d6e0d3;border-top:3px solid #ffb400;border-radius:14px;padding:16px 18px;box-shadow:0 14px 36px rgba(16,44,41,.24);font:14px/1.5 system-ui}strong{font-size:15px}p{margin:6px 0 0;color:#4f6558}button{margin-top:10px;padding:0;border:0;background:none;color:#28765a;font:inherit;font-weight:600;cursor:pointer}';
+  const card = document.createElement('section'),
+    title = document.createElement('strong'),
+    percent = document.createElement('p'),
+    detail = document.createElement('p'),
+    close = document.createElement('button');
+  const remaining = Math.max(0, allowed - used);
+  const percentUsed = allowed > 0 ? Math.min(100, Math.round((used / allowed) * 100)) : 0;
+  title.textContent = domain;
+  percent.textContent = `${percentUsed}% of today’s time used`;
+  detail.textContent = `${formatDuration(used)} of ${formatDuration(allowed)} used · ${formatDuration(remaining)} left`;
+  close.textContent = 'Dismiss';
+  close.setAttribute('aria-label', 'Dismiss time update');
+  close.addEventListener('click', () => {
+    host.remove();
+    if (toast === host) toast = undefined;
+  });
+  card.append(title, percent, detail, close);
+  shadow.append(style, card);
+  document.documentElement.append(host);
+  toast = host;
+  toastTimer = setTimeout(() => {
+    host.remove();
+    if (toast === host) toast = undefined;
+  }, 8000);
+}
 async function flush() {
   if (!domain || inFlight) return;
   inFlight = true;
@@ -97,6 +150,7 @@ async function flush() {
       sites = result.sites;
       usage = result.usage;
       overrides = result.overrides;
+      if (result.milestone) showMilestone(result.milestone);
     }
   } catch {
     pending = [...intervals, ...pending].filter(([, b]) => b > Date.now() - 60000);
@@ -123,6 +177,11 @@ if (domain && window.top === window) {
   document.addEventListener('visibilitychange', () => {
     tick();
     void flush();
+    if (document.visibilityState === 'visible' && pendingMilestone) {
+      const milestone = pendingMilestone;
+      pendingMilestone = undefined;
+      showMilestone(milestone);
+    }
   });
   window.addEventListener('pagehide', () => {
     tick();
