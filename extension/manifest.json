@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Sight Time",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Parent-managed daily site limits with media-aware tracking.",
   "minimum_chrome_version": "127",
   "permissions": ["storage", "alarms", "identity", "scripting"],
