@@ -6,7 +6,7 @@ export default function Devices() {
   const [devices, setDevices] = useState<Device[]>([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState('');
-  const [pair, setPair] = useState<{ code: string; expiresAt: number } | null>(null),
+  const [pair, setPair] = useState<{ code: string; expiresAt: number; name?: string } | null>(null),
     [now, setNow] = useState(Date.now()),
     [busy, setBusy] = useState(false),
     [remove, setRemove] = useState<string | null>(null);
@@ -28,11 +28,18 @@ export default function Devices() {
       clearInterval(tick);
     };
   }, []);
-  async function generate() {
+  async function generate(device?: Device) {
     setBusy(true);
     setError('');
     try {
-      setPair(await apiFetch('/devices/pair-code', { method: 'POST', body: jsonBody({}) }));
+      const path = device
+        ? `/devices/pair-code/${encodeURIComponent(device.id)}`
+        : '/devices/pair-code';
+      const result = await apiFetch<{ code: string; expiresAt: number }>(path, {
+        method: 'POST',
+        body: jsonBody({}),
+      });
+      setPair({ ...result, name: device?.name });
       await load();
     } catch (e) {
       setError((e as Error).message);
@@ -75,7 +82,13 @@ export default function Devices() {
         <section className="pair-card card" aria-live="polite">
           <div>
             <p className="eyebrow">CONNECT A CHROMEBOOK</p>
-            <h2>{seconds ? 'Ready to pair' : 'This code has expired'}</h2>
+            <h2>
+              {seconds
+                ? pair.name
+                  ? `Re-pair ${pair.name}`
+                  : 'Ready to pair'
+                : 'This code has expired'}
+            </h2>
             <p>Open Parent settings in the extension, unlock with your PIN, and enter this code.</p>
           </div>
           <div>
@@ -122,6 +135,15 @@ export default function Devices() {
                     : 'Enter the pairing code in the extension to connect.'}
               </p>
               <DeviceSync device={device} />
+              {device.pairedAt && (
+                <button
+                  className="text-button"
+                  disabled={busy}
+                  onClick={() => void generate(device)}
+                >
+                  Re-pair device
+                </button>
+              )}
               {remove === device.id ? (
                 <div className="inline-confirm">
                   <p>Delete this device and all its activity?</p>

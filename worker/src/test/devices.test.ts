@@ -55,3 +55,60 @@ it('rejects expired pairing codes', async () => {
   await h.db.prepare('UPDATE devices SET pairing_expires_at=0').run();
   expect((await h.request('/api/devices/pair', 'POST', { code, name: 'Laptop' })).status).toBe(400);
 });
+
+it('re-pairs an uninstalled device in place with a single-use code from its parent', async () => {
+  const issue = async (id = '') =>
+    (await (
+      await h.request('/api/devices/pair-code' + id, 'POST', {}, 'parent-google')
+    ).json()) as { code: string };
+  const redeem = (code: string, name: string) =>
+    h.request('/api/devices/pair', 'POST', { code, name });
+  const first = (await (await redeem((await issue()).code, 'Original')).json()) as {
+    deviceId: string;
+    deviceToken: string;
+    uninstallToken: string;
+  };
+  const id = first.deviceId;
+  await h.request(
+    '/api/settings/' + id,
+    'PUT',
+    { sites: [{ domain: 'example.com', dailyMinutes: 15 }] },
+    'parent-google',
+  );
+  await h.request(
+    '/api/usage',
+    'POST',
+    { domain: 'example.com', minutes: 5, date: '2026-12-01' },
+    first.deviceToken,
+  );
+  const uninstall = '/uninstall?device=' + id + '&token=' + first.uninstallToken;
+  expect((await h.request(uninstall)).status).toBe(200);
+  expect((await h.request('/api/devices/pair-code/' + id, 'POST', {}, 'other-google')).status).toBe(
+    404,
+  );
+  const previous = await issue('/' + id),
+    current = await issue('/' + id);
+  expect((await redeem(previous.code, 'Replacement')).status).toBe(400);
+  const res = await redeem(current.code, 'Replacement');
+  expect(res.status).toBe(200);
+  const replacement = (await res.json()) as typeof first;
+  expect(replacement.deviceId).toBe(id);
+  expect((await redeem(current.code, 'Again')).status).toBe(400);
+  expect((await h.request(uninstall)).status).toBe(400);
+  expect((await h.request('/api/settings/' + id, 'GET', undefined, first.deviceToken)).status).toBe(
+    401,
+  );
+  expect(
+    await (
+      await h.request('/api/settings/' + id, 'GET', undefined, replacement.deviceToken)
+    ).json(),
+  ).toMatchObject({ sites: [{ domain: 'example.com', dailyMinutes: 15 }] });
+  expect(
+    await (
+      await h.request('/api/usage/' + id + '?date=2026-12-01', 'GET', undefined, 'parent-google')
+    ).json(),
+  ).toMatchObject({ records: [{ minutes: 5 }] });
+  expect(
+    await (await h.request('/api/devices', 'GET', undefined, 'parent-google')).json(),
+  ).toMatchObject({ devices: [{ id, name: 'Original', uninstalledAt: null }] });
+});

@@ -19,7 +19,7 @@ routes.post('/pair', async (c) => {
     uninstallToken = randomToken();
   // Conditional update consumes the code atomically, including under concurrent requests.
   const device = await c.env.DB.prepare(
-    "UPDATE devices SET name=?,device_token=?,uninstall_token=?,paired_at=datetime('now'),pairing_code=NULL,pairing_expires_at=NULL WHERE pairing_code=? AND pairing_expires_at>? AND paired_at IS NULL RETURNING id,parent_id",
+    "UPDATE devices SET name=CASE WHEN paired_at IS NULL THEN ? ELSE name END,device_token=?,uninstall_token=?,uninstalled_at=NULL,paired_at=COALESCE(paired_at,datetime('now')),pairing_code=NULL,pairing_expires_at=NULL WHERE pairing_code=? AND pairing_expires_at>? RETURNING id,parent_id",
   )
     .bind(name, await tokenHash(deviceToken), await tokenHash(uninstallToken), code, Date.now())
     .first<Device>();
@@ -38,15 +38,21 @@ routes.post('/sync-complete', auth, requireDevice, async (c) => {
   return c.json({ ok: true });
 });
 routes.use('*', auth, requireParent);
-routes.post('/pair-code', async (c) => {
+routes.post('/pair-code/:id?', async (c) => {
   const parent = c.get('parent');
+  const existingId = c.req.param('id');
+  if (existingId) {
+    const device = await authorizeDevice(c, existingId);
+    if (!device.paired_at)
+      throw new HTTPException(400, { message: 'Device has not been paired yet' });
+  }
   await c.env.DB.prepare('DELETE FROM devices WHERE paired_at IS NULL AND pairing_expires_at<?')
     .bind(Date.now())
     .run();
   const pending = await c.env.DB.prepare(
-    'SELECT COUNT(*) AS count FROM devices WHERE parent_id=? AND paired_at IS NULL',
+    'SELECT COUNT(*) AS count FROM devices WHERE parent_id=? AND pairing_expires_at>? AND id!=?',
   )
-    .bind(parent.id)
+    .bind(parent.id, Date.now(), existingId ?? '')
     .first<{ count: number }>();
   if ((pending?.count ?? 0) >= 5)
     throw new HTTPException(429, { message: 'Too many pending codes. Wait five minutes.' });
@@ -55,13 +61,21 @@ routes.post('/pair-code', async (c) => {
     crypto.getRandomValues(new Uint8Array(6)),
     (n) => alphabet[n % alphabet.length],
   ).join('');
-  const id = crypto.randomUUID(),
+  const id = existingId ?? crypto.randomUUID(),
     expiresAt = Date.now() + 5 * 60000;
-  await c.env.DB.prepare(
-    'INSERT INTO devices(id,parent_id,name,pairing_code,pairing_expires_at) VALUES(?,?,?,?,?)',
-  )
-    .bind(id, parent.id, 'Awaiting pairing', code, expiresAt)
-    .run();
+  if (existingId) {
+    const result = await c.env.DB.prepare(
+      'UPDATE devices SET pairing_code=?,pairing_expires_at=? WHERE id=? AND parent_id=? AND paired_at IS NOT NULL',
+    )
+      .bind(code, expiresAt, id, parent.id)
+      .run();
+    if (!result.meta.changes) throw new HTTPException(404, { message: 'Device not found' });
+  } else
+    await c.env.DB.prepare(
+      'INSERT INTO devices(id,parent_id,name,pairing_code,pairing_expires_at) VALUES(?,?,?,?,?)',
+    )
+      .bind(id, parent.id, 'Awaiting pairing', code, expiresAt)
+      .run();
   return c.json({ code, expiresAt, deviceId: id }, 201);
 });
 routes.get('/', async (c) => {
