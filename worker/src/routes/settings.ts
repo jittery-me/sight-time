@@ -14,10 +14,15 @@ routes.get('/:deviceId', async (c) => {
   )
     .bind(id)
     .all();
-  return c.json({
-    sites: sites.results,
-    overrides: await getOverrides(c.env.DB, id, queryDate(c.req.query('date'))),
-  });
+  const overrides = await getOverrides(c.env.DB, id, queryDate(c.req.query('date')));
+  if (c.get('authType') === 'device') {
+    await c.env.DB.prepare(
+      'INSERT INTO device_sync(device_id,settings_checked_at) VALUES(?,unixepoch()*1000) ON CONFLICT(device_id) DO UPDATE SET settings_checked_at=excluded.settings_checked_at',
+    )
+      .bind(id)
+      .run();
+  }
+  return c.json({ sites: sites.results, overrides });
 });
 routes.put('/:deviceId', requireParent, async (c) => {
   const id = c.req.param('deviceId');

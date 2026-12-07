@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Privacy policy · Sight Time</title><style>body{font:16px/1.7 system-ui;color:#203e35;background:#f5f6f0;max-width:780px;padding:40px 24px;margin:auto}h1{line-height:1.2}h2{margin-top:36px}a{color:inherit}</style></head><body><a href="/">← Sight Time</a><main><h1>Sight Time privacy policy</h1>
-<p>Last updated: November 22, 2026</p>
+<p>Last updated: December 6, 2026</p>
 <h2>Who operates this service</h2>
 <!-- privacy-contact -->
 <p>This extension is intended for a parent or guardian to configure transparently with their family.</p>
@@ -8,7 +8,7 @@
 <p>The extension reads the current site's hostname and media playback status to enforce limits. It observes video and audio elements and may inspect YouTube player state or Media Session playback state. It does not upload page content, video titles, search terms, URL paths, keystrokes, screenshots, or a complete browsing history. Only configured sites accumulate usage totals.</p>
 <p>The PIN protects the extension's settings interface. It is not sent to the backend. Local data can be removed through browser controls; this extension does not prevent uninstalling or browser tampering.</p>
 <h2>Optional paired dashboard</h2>
-<p>Local limits work without pairing. When you pair a browser, the configured backend stores the parent's Google account identifier, email and display name, device identifier and chosen name, site rules, daily aggregate minutes per configured site, extra-time grants, and pairing/removal timestamps. The backend stores hashes of device and uninstall credentials, not the original credentials.</p>
+<p>Local limits work without pairing. When you pair a browser, the configured backend stores the parent's Google account identifier, email and display name, device identifier and chosen name, site rules, daily aggregate minutes per configured site, extra-time grants, and pairing/removal timestamps, and the most recent settings check and completed sync times. The backend stores hashes of device and uninstall credentials, not the original credentials.</p>
 <p>Paired browsers use HTTPS to upload aggregate usage and retrieve site rules and extra time about every five minutes while running. Uploads include the configured domain, calendar date, and total minutes. The extension retains up to 30 local calendar days of usage. Existing local rules continue to apply when the service is unavailable.</p>
 <h2>Google and hosting services</h2>
 <p>Google authenticates the parent account. The application requests basic identity scopes: openid, email, and profile. Google OAuth tokens are sent to this deployment's backend for verification with Google, but are not saved in its database. The dashboard stores its expiring token in browser session storage until sign-out, expiry, or the tab session ends.</p>

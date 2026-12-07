@@ -26,6 +26,8 @@ export const localDate = () => {
 export interface Device {
   id: string;
   name: string;
+  lastSyncedAt: number | null;
+  settingsCheckedAt: number | null;
   pairedAt: string | null;
   uninstalledAt: string | null;
   pairingExpiresAt: number | null;

@@ -28,3 +28,7 @@ CREATE TABLE IF NOT EXISTS overrides (
 CREATE INDEX IF NOT EXISTS idx_usage_device_date ON usage_records(device_id,date);
 CREATE INDEX IF NOT EXISTS idx_limits_device ON site_limits(device_id);
 CREATE INDEX IF NOT EXISTS idx_overrides_device_date ON overrides(device_id,date);
+CREATE TABLE IF NOT EXISTS device_sync (
+ device_id TEXT PRIMARY KEY REFERENCES devices(id) ON DELETE CASCADE,
+ settings_checked_at INTEGER, synced_at INTEGER
+);

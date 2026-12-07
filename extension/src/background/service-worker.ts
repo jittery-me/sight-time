@@ -90,6 +90,7 @@ async function sync() {
     await chrome.storage.local.set({ overrides: data.overrides ?? [] });
     const usage = await getUsage();
     await reportUsage(settings, usage);
+    await request(settings, '/api/devices/sync-complete', {});
     await chrome.storage.local.set({ lastSync: Date.now(), syncError: '' });
   } catch (error) {
     await chrome.storage.local.set({

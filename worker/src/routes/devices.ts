@@ -2,7 +2,14 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { HTTPException } from 'hono/http-exception';
 import type { AppEnv, Device } from '../types';
-import { auth, requireParent, authorizeDevice, tokenHash, randomToken } from '../middleware/auth';
+import {
+  auth,
+  requireDevice,
+  requireParent,
+  authorizeDevice,
+  tokenHash,
+  randomToken,
+} from '../middleware/auth';
 const routes = new Hono<AppEnv>();
 routes.post('/pair', async (c) => {
   const { code, name } = z
@@ -21,6 +28,14 @@ routes.post('/pair', async (c) => {
     .bind(device.parent_id)
     .first<{ email: string }>();
   return c.json({ deviceId: device.id, deviceToken, uninstallToken, email: parent!.email });
+});
+routes.post('/sync-complete', auth, requireDevice, async (c) => {
+  await c.env.DB.prepare(
+    'INSERT INTO device_sync(device_id,synced_at) VALUES(?,unixepoch()*1000) ON CONFLICT(device_id) DO UPDATE SET synced_at=excluded.synced_at',
+  )
+    .bind(c.get('device').id)
+    .run();
+  return c.json({ ok: true });
 });
 routes.use('*', auth, requireParent);
 routes.post('/pair-code', async (c) => {
@@ -51,7 +66,7 @@ routes.post('/pair-code', async (c) => {
 });
 routes.get('/', async (c) => {
   const result = await c.env.DB.prepare(
-    'SELECT id,name,paired_at AS pairedAt,created_at AS createdAt,uninstalled_at AS uninstalledAt,pairing_expires_at AS pairingExpiresAt FROM devices WHERE parent_id=? AND (paired_at IS NOT NULL OR pairing_expires_at>?) ORDER BY created_at DESC',
+    'SELECT id,name,paired_at AS pairedAt,created_at AS createdAt,uninstalled_at AS uninstalledAt,pairing_expires_at AS pairingExpiresAt,settings_checked_at AS settingsCheckedAt,synced_at AS lastSyncedAt FROM devices LEFT JOIN device_sync ON device_sync.device_id=devices.id WHERE parent_id=? AND (paired_at IS NOT NULL OR pairing_expires_at>?) ORDER BY created_at DESC',
   )
     .bind(c.get('parent').id, Date.now())
     .all();

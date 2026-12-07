@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiFetch, jsonBody, type Device } from '../lib/api';
+import DeviceSync from './DeviceSync';
 export default function Devices() {
   const [devices, setDevices] = useState<Device[]>([]),
     [loading, setLoading] = useState(true),
@@ -120,6 +121,7 @@ export default function Devices() {
                     ? 'View activity and manage daily limits.'
                     : 'Enter the pairing code in the extension to connect.'}
               </p>
+              <DeviceSync device={device} />
               {remove === device.id ? (
                 <div className="inline-confirm">
                   <p>Delete this device and all its activity?</p>

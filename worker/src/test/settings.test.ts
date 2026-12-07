@@ -74,3 +74,22 @@ it('rejects invalid and duplicate rules', async () => {
       400,
     );
 });
+
+it('distinguishes a device settings check from a completed sync, including idle devices', async () => {
+  async function status() {
+    const response = await h.request('/api/devices', 'GET', undefined, 'parent-google');
+    return ((await response.json()) as { devices: unknown[] }).devices[0];
+  }
+  await h.request(`/api/settings/${id}`, 'GET', undefined, 'parent-google');
+  expect(await status()).toMatchObject({ settingsCheckedAt: null, lastSyncedAt: null });
+  await h.request(`/api/settings/${id}`, 'GET', undefined, token);
+  expect(await status()).toMatchObject({
+    settingsCheckedAt: expect.any(Number),
+    lastSyncedAt: null,
+  });
+  expect((await h.request('/api/devices/sync-complete', 'POST', {}, 'parent-google')).status).toBe(
+    403,
+  );
+  expect((await h.request('/api/devices/sync-complete', 'POST', {}, token)).status).toBe(200);
+  expect(await status()).toMatchObject({ lastSyncedAt: expect.any(Number) });
+});

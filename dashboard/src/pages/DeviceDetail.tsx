@@ -32,12 +32,13 @@ function SiteIcon({ domain }: { domain: string }) {
   );
 }
 
+import DeviceSync from './DeviceSync';
 export default function DeviceDetail() {
   const { id } = useParams();
   const [sites, setSites] = useState<Site[]>([]),
     [usage, setUsage] = useState<Usage[]>([]),
     [overrides, setOverrides] = useState<Override[]>([]);
-  const [name, setName] = useState('Device'),
+  const [device, setDevice] = useState<Device>(),
     [domain, setDomain] = useState(''),
     [minutes, setMinutes] = useState(30),
     [extra, setExtra] = useState<Record<string, number>>({});
@@ -57,13 +58,13 @@ export default function DeviceDetail() {
         const [settings, records, devices] = await Promise.all([
           apiFetch<{ sites: Site[]; overrides: Override[] }>(`/settings/${id}?date=${localDate()}`),
           apiFetch<{ records: Usage[] }>(`/usage/${id}?date=${localDate()}`),
-          initial ? apiFetch<{ devices: Device[] }>('/devices') : Promise.resolve(null),
+          apiFetch<{ devices: Device[] }>('/devices'),
         ]);
         if (cancelled) return;
         if (initial) setSites(settings.sites);
         setOverrides(settings.overrides);
         setUsage(records.records);
-        if (devices) setName(devices.devices.find((d) => d.id === id)?.name ?? 'Device');
+        setDevice(devices.devices.find((d) => d.id === id));
       } catch (e) {
         if (!cancelled) setError((e as Error).message);
       } finally {
@@ -145,7 +146,8 @@ export default function DeviceDetail() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">A BALANCED DAY</p>
-          <h1>{name}</h1>
+          <h1>{device?.name ?? 'Device'}</h1>
+          {device && <DeviceSync device={device} />}
           <p>Daily limits reset at midnight on your child’s device.</p>
         </div>
         <span className="badge">{localDate()}</span>

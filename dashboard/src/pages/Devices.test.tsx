@@ -30,6 +30,7 @@ it('displays uninstall alerts with device names', async () => {
         id: 'd',
         name: 'Alex’s Chromebook',
         pairedAt: '2026-11-21',
+        lastSyncedAt: Date.UTC(2026, 10, 21, 12),
         uninstalledAt: '2026-11-21 12:00:00',
       },
     ],
@@ -41,4 +42,7 @@ it('displays uninstall alerts with device names', async () => {
   );
   expect(await screen.findByText('Extension removed')).toBeTruthy();
   expect(screen.getByRole('link', { name: /Alex’s Chromebook/ })).toBeTruthy();
+  expect(screen.getByText(/Last synced/).querySelector('time')?.dateTime).toBe(
+    '2026-11-21T12:00:00.000Z',
+  );
 });

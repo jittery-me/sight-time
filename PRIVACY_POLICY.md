@@ -1,6 +1,6 @@
 # Sight Time privacy policy
 
-Last updated: November 22, 2026
+Last updated: December 6, 2026
 
 ## Who operates this service
 
@@ -18,7 +18,7 @@ The PIN protects the extension's settings interface. It is not sent to the backe
 
 ## Optional paired dashboard
 
-Local limits work without pairing. When you pair a browser, the configured backend stores the parent's Google account identifier, email and display name, device identifier and chosen name, site rules, daily aggregate minutes per configured site, extra-time grants, and pairing/removal timestamps. The backend stores hashes of device and uninstall credentials, not the original credentials.
+Local limits work without pairing. When you pair a browser, the configured backend stores the parent's Google account identifier, email and display name, device identifier and chosen name, site rules, daily aggregate minutes per configured site, extra-time grants, and pairing/removal timestamps, and the most recent settings check and completed sync times. The backend stores hashes of device and uninstall credentials, not the original credentials.
 
 Paired browsers use HTTPS to upload aggregate usage and retrieve site rules and extra time about every five minutes while running. Uploads include the configured domain, calendar date, and total minutes. The extension retains up to 30 local calendar days of usage. Existing local rules continue to apply when the service is unavailable.
 
